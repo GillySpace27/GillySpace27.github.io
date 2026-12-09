@@ -35,16 +35,122 @@
 <!-- /bake -->
 <link rel="stylesheet" href="/assets/site.css?v=202611262210">
 <link rel="stylesheet" href="/assets/product.css?v=202611262210">
+<style>
+/* Page-scoped: the AGU26 tour. Site tokens only. */
+.agu { max-width: 64rem; text-align: left; }
+.agu h2 { margin: 3.2rem 0 .4rem; }
+.agu .lede { color: var(--muted); max-width: var(--measure, 40rem); margin: 0 0 1.4rem; }
+.agu .stop { display: block; color: var(--accent-text); font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .2rem; }
+.agu-hero { position: relative; margin: 0 0 1rem; border-radius: var(--radius); overflow: hidden; background: #000; color: #eee9df; }
+.agu-hero video, .agu-hero img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.agu-hero__text { padding: 1.2rem 1.2rem 1.4rem; }
+.agu-hero__text .eyebrow { color: #f0a245; margin: 0 0 .5rem; font-size: .85rem; }
+.agu-hero__text h1 { color: #eee9df; font-size: clamp(1.6rem, 4.2vw, 2.6rem); line-height: 1.12; margin: 0 0 .6rem; }
+.agu-hero__text p { color: #aeb8c4; margin: 0; }
+.agu-pause { position: absolute; top: .7rem; right: .7rem; z-index: 2; font: inherit; font-size: .8rem; padding: .35rem .8rem; border-radius: 999px;
+             border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.55); color: #eee9df; cursor: pointer; }
+.agu-pause:focus-visible { outline: 2px solid #f0a245; outline-offset: 2px; }
+@media (min-width: 760px) { .agu-hero__text { padding: 1.6rem 2rem 1.8rem; } }
+.agu-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.agu-jump a { display: inline-block; padding: .4rem .9rem; border: 1px solid var(--card-border); border-radius: 999px; color: var(--text); text-decoration: none; font-size: .9rem; }
+.agu-jump a:hover, .agu-jump a:focus-visible { border-color: var(--accent); }
+.agu-grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.agu-grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin: 1rem 0; }
+.agu figure { margin: 0; }
+.agu figure video, .agu figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #000; }
+.agu figcaption { color: var(--muted); font-size: .92rem; margin-top: .55rem; }
+.agu figcaption b { color: var(--text); }
+.agu figcaption a { color: var(--accent-text); }
+.agu-steps { counter-reset: s; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin: .8rem 0 0; padding: 0; list-style: none; }
+.agu-steps li { counter-increment: s; margin: 0; }
+.agu-steps img { display: block; width: 100%; height: auto; border-radius: calc(var(--radius) * .7); border: 1px solid var(--card-border); }
+.agu-steps p { margin: .5rem 0 0; font-size: .92rem; color: var(--muted); }
+.agu-steps p b { display: block; color: var(--text); }
+.agu-steps p b::before { content: counter(s); display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: .45em; border-radius: 50%;
+                         background: var(--accent); color: #0b0f1a; font-size: .8em; }
+.agu-steps code, .agu-ways code { font-size: .85em; }
+.agu details.task { margin: 1.4rem 0 0; padding: 1rem 1.1rem; border: 1px solid var(--card-border); border-radius: var(--radius); background: var(--card-bg); max-width: none; }
+.agu details.task[open] { padding-bottom: 1.3rem; }
+.agu details.task > summary { font-weight: 600; font-size: 1.08rem; }
+.agu details.task > summary span { font-weight: 400; color: var(--muted); font-size: .95rem; }
+.agu details.task .note { font-size: .9rem; color: var(--muted); margin: .9rem 0 0; }
+.agu-ways { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin: 1rem 0 0; padding: 0; list-style: none; }
+.agu-ways li { margin: 0; padding: .9rem 1rem; border: 1px solid var(--card-border); border-radius: var(--radius); background: var(--card-bg); }
+.agu-ways b { display: block; }
+.agu-ways code { color: var(--accent-text); }
+.agu-ways p { margin: .35rem 0 0; color: var(--muted); font-size: .92rem; }
+.agu .sw-grid { margin-top: 1rem; }
+.agu details.feat { max-width: none; margin: .6rem 0 0; }
+.agu pre { text-align: left; }
+.agu .alt { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .agu-pause { display: none; } }
+</style>
 </head>
 <body>
 <div data-include="header"></div>
-<main id="main" class="product">
-  <p class="eyebrow" data-no-blank>AGU26 · SH34B-07 · Wed 9 Dec 2026, 17:25 PST · Moscone South 211</p>
-  <h1>Visualizing the Corona and Heliosphere as One Connected System with PUNCH</h1>
-  <p class="tag">Chris R. Gilly (NWRA) and Sarah E. Gibson (NCAR/HAO). Everything from the talk:
-     get the software, get the data, and remake every movie from its processing record.</p>
+<main id="main" class="product agu">
 
-  <h2 id="get">1. Get the software</h2>
+  <section class="agu-hero" aria-label="Talk title">
+    <video id="hero" muted loop playsinline preload="metadata" poster="/agu26/media/hero-curly-warp.jpg"
+           aria-label="A CME on 21 and 22 September 2025, followed from the SUVI disk out through LASCO C2 and C3 into the PUNCH field, with the radial scale shifting to keep the front in view.">
+      <source src="/agu26/media/hero-curly-warp.mp4" type="video/mp4">
+    </video>
+    <button class="agu-pause" type="button" id="heroPause" hidden>Pause</button>
+    <div class="agu-hero__text">
+      <p class="eyebrow" data-no-blank>AGU26 · SH34B-07 · Wed 9 Dec 2026, 17:25 PST · Moscone South 211</p>
+      <h1>Visualizing the Corona and Heliosphere as One Connected System with PUNCH</h1>
+      <p>Chris R. Gilly (NWRA) and Sarah E. Gibson (NCAR/HAO)</p>
+    </div>
+  </section>
+
+  <p class="lede">This page is the talk in a form you can take home: the movies, the software that made them,
+     and a short tour from installing it to your own first PUNCH movie. Every movie here comes with a
+     processing record, so you can open it in Studio and remake it yourself.</p>
+
+  <nav aria-label="On this page">
+    <ul class="agu-jump">
+      <li><a href="#movies">The movies</a></li>
+      <li><a href="#get">Install</a></li>
+      <li><a href="#tour">The tour</a></li>
+      <li><a href="#record">Remake a movie</a></li>
+      <li><a href="#help">Get help</a></li>
+      <li><a href="#tools">The toolbox</a></li>
+      <li><a href="#cite">Cite</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="movies"><span class="stop">Stop 1</span>The movies from the talk</h2>
+  <p class="lede">Small previews for watching. The records rebuild the full-size originals in Studio.</p>
+  <div class="agu-grid two">
+    <figure>
+      <video controls muted loop playsinline preload="none" poster="/agu26/media/curly-grid-2x2.jpg">
+        <source src="/agu26/media/curly-grid-2x2.mp4" type="video/mp4"></video>
+      <figcaption><b>One CME, four ways to watch it.</b> Top left, crop tracking: the field of view grows to
+        follow the front. Top right, warp tracking: the radial scale moves with the front, so the CME keeps its
+        size on screen. Bottom row, a fixed scale, linear (left) and logarithmic (right) in radius. All four use
+        the same SUVI 304, LASCO C2 and C3, and PUNCH frames, 21 Sep 20:00 to 22 Sep 14:34 UT.</figcaption>
+    </figure>
+    <figure>
+      <video controls muted loop playsinline preload="none" poster="/agu26/media/comet-c2025r3.jpg">
+        <source src="/agu26/media/comet-c2025r3.mp4" type="video/mp4"></video>
+      <figcaption><b>Comet C/2025 R3 (PANSTARRS), April to May 2026.</b> PUNCH, LASCO C2 and C3, AIA 171,
+        disk to 1 AU. <a href="/agu26/media/comet-c2025r3.hfrec" download>Record (.hfrec)</a></figcaption>
+    </figure>
+    <figure>
+      <video controls muted loop playsinline preload="none" poster="/agu26/media/connect-2025-09-22.jpg">
+        <source src="/agu26/media/connect-2025-09-22.mp4" type="video/mp4"></video>
+      <figcaption><b>CMEs of 2025-09-21 and 22, with in-situ timelines.</b> PUNCH, LASCO C2 and C3,
+        GOES/SUVI 195. <a href="/agu26/media/connect-2025-09-22.hfrec" download>Record (.hfrec)</a></figcaption>
+    </figure>
+    <figure>
+      <video controls muted loop playsinline preload="none" poster="/agu26/media/radial-transform-2025-09.jpg">
+        <source src="/agu26/media/radial-transform-2025-09.mp4" type="video/mp4"></video>
+      <figcaption><b>The radial transform, September 2025.</b> One control from the disk out to the PUNCH
+        field. (Made before records existed.)</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="get"><span class="stop">Stop 2</span>Install the software</h2>
   <ul>
     <li><b><a href="/heliofits-studio/">HelioFITS Studio</a></b>: the viewer used for every movie in the talk.
         Mac (Apple Silicon and Intel), Windows and Linux; Java is included. Free.</li>
@@ -55,70 +161,208 @@
   <p>Both apps at once with Homebrew:</p>
   <pre><code>brew tap GillySpace27/tap
 brew install --cask gillyspace27/tap/heliofits-suite</code></pre>
-  <p>If Homebrew refuses the tap as untrusted, run <code>brew trust gillyspace27/tap</code> once, then install again.</p>
+  <p>If Homebrew refuses the tap as untrusted, run <code>brew trust gillyspace27/tap</code> once, then install again.
+     Everything Studio downloads or writes lives in <code>~/HFStudio</code>; no administrator rights are needed.</p>
 
-  <h2 id="data">2. Get PUNCH data, and the rest</h2>
-  <ol>
-    <li>In Studio, choose <b>Layers › New PUNCH Layer...</b></li>
-    <li>Set the dates, press <b>Search</b>, then <b>Select All</b> and <b>Add</b>. The files come from the
-        PUNCH archive at the Solar Data Analysis Center and are kept in a local cache.</li>
-    <li>For other instruments (AIA, LASCO, SUVI and more), use <b>New Layer</b> in the Image Layers panel:
-        Helioviewer images, or FITS from VSO and the archives.</li>
-  </ol>
-  <p>Multi-frame FITS files open whole, so a PUNCH PAM file gives you all three of its products.
-     Your own FITS files can simply be dragged onto the window.</p>
+  <h2 id="tour"><span class="stop">Stop 3</span>The tour: from a fresh install to your first PUNCH movie</h2>
+  <p class="lede">Six short tasks, each one a few clicks, in the order we would do them. Open each to see the
+     screens. Multi-frame FITS files open whole, so a PUNCH PAM file gives you all three of its products,
+     and your own FITS files can simply be dragged onto the window.</p>
 
-  <h2 id="movie">3. Make a movie</h2>
-  <ul>
-    <li><b>File › Quick Share</b> records one loop as an MP4 that plays anywhere and shows it in your file manager.</li>
-    <li><b>File › Open Exports Folder</b> finds it again later. Everything Studio downloads or writes lives in
-        <code>~/HFStudio</code>; no administrator rights are needed.</li>
-    <li>Every still and movie gets a processing record, a <code>.hfrec</code> file, beside it.</li>
+  <details class="task" open>
+    <summary>1. Fetch PUNCH data <span>· straight from the Solar Data Analysis Center</span></summary>
+    <ol class="agu-steps">
+      <li><img src="/agu26/media/tour/punch-1-new-layer.jpg" alt="The New PUNCH Layer dialog with dates, Search, Select All and Add." loading="lazy" width="900" height="918">
+          <p><b>Layers › New PUNCH Layer...</b> Set the dates, press Search, then Select All and Add.</p></li>
+      <li><img src="/agu26/media/tour/punch-2-layer-list.jpg" alt="The new PUNCH layer in the Image Layers list, with its download status." loading="lazy" width="900" height="635">
+          <p><b>The layer lands in Image Layers.</b> Click it to open Layer Options; the status column shows the download.
+             Files are kept in a local cache.</p></li>
+    </ol>
+  </details>
+
+  <details class="task">
+    <summary>2. Add a second instrument <span>· AIA, LASCO, SUVI and more</span></summary>
+    <ol class="agu-steps">
+      <li><img src="/agu26/media/tour/context-1-new-layer.jpg" alt="The New Layer button above the layer list." loading="lazy" width="900" height="856">
+          <p><b>New Layer</b> The button above the layer list.</p></li>
+      <li><img src="/agu26/media/tour/context-2-hv-tab.jpg" alt="The HV (JPEG 2000) tab with SDO/AIA 193 selected." loading="lazy" width="900" height="857">
+          <p><b>HV (JPEG 2000) tab</b> Here, SDO/AIA 193. FITS from VSO and the archives works too.</p></li>
+      <li><img src="/agu26/media/tour/context-3-time-step.jpg" alt="Start and end time and cadence fields, then Add." loading="lazy" width="900" height="856">
+          <p><b>Set the time and step, then Add</b> 2025-09-22 18:56 to 23:44 UTC, 32 min.</p></li>
+      <li><img src="/agu26/media/tour/context-4-overlay.jpg" alt="AIA 193 under the PUNCH layer, both visible." loading="lazy" width="900" height="856">
+          <p><b>Overlay the two layers</b> Drag the layer order and lower the opacity.</p></li>
+    </ol>
+  </details>
+
+  <details class="task">
+    <summary>3. Apply a filter <span>· RHEF brings out the faint corona, ring by ring</span></summary>
+    <ol class="agu-steps">
+      <li><img src="/agu26/media/tour/filter-1-selector.jpg" alt="The filter selector opened on a layer." loading="lazy" width="900" height="628">
+          <p><b>Open the Filter selector</b></p></li>
+      <li><img src="/agu26/media/tour/filter-2-pick.jpg" alt="The filter list with RHEF, MGN and WOW." loading="lazy" width="900" height="628">
+          <p><b>Pick RHEF, MGN or WOW</b></p></li>
+      <li><img src="/agu26/media/tour/filter-3-tune.jpg" alt="The Intensity section of Layer Options." loading="lazy" width="900" height="628">
+          <p><b>Tune one parameter</b> <code>Layer Options › Intensity</code></p></li>
+    </ol>
+  </details>
+
+  <details class="task">
+    <summary>4. Change the view <span>· one slider shares the screen between near and far</span></summary>
+    <ol class="agu-steps">
+      <li><img src="/agu26/media/tour/view-1-projection.jpg" alt="The Projection panel with Helioradial selected and the Warp and Crop sliders." loading="lazy" width="900" height="627">
+          <p><b>Projection panel</b> Right sidebar: Helioradial, then drag Warp and Crop.</p></li>
+      <li><img src="/agu26/media/tour/view-2-ladder.jpg" alt="PUNCH, LASCO C3 and C2, ASPIICS and SUVI 304 together in one frame." loading="lazy" width="900" height="627">
+          <p><b>The whole ladder in one frame</b> PUNCH, LASCO C3 and C2, ASPIICS, SUVI 304.</p></li>
+      <li><img src="/agu26/media/tour/view-3-multiview.jpg" alt="Multiview with one tile per layer." loading="lazy" width="900" height="627">
+          <p><b>Multiview</b> Toolbar: one tile per layer, same time.</p></li>
+    </ol>
+    <p class="note">If Helioradial draws black on Windows, switch to Orthographic and tell us.</p>
+  </details>
+
+  <details class="task">
+    <summary>5. Track a CME <span>· pick it from the catalogue; the view follows it</span></summary>
+    <ol class="agu-steps">
+      <li><img src="/agu26/media/tour/track-1-cactus.jpg" alt="CACTus ticked in the Space Weather Event Knowledgebase list in the left sidebar." loading="lazy" width="852" height="810">
+          <p><b>Tick CACTus</b> Space Weather Event Knowledgebase, left sidebar.</p></li>
+      <li><img src="/agu26/media/tour/track-2-list.jpg" alt="The CME event list." loading="lazy" width="746" height="710">
+          <p><b>Open the event list</b> Track CME on the toolbar (or <code>Tools › Find CMEs to Track...</code>).</p></li>
+      <li><img src="/agu26/media/tour/track-3-pick.jpg" alt="A CME chosen from the list, with every layer following the front." loading="lazy" width="900" height="856">
+          <p><b>Double-click one</b> PUNCH, LASCO C2 and C3, ASPIICS and SUVI all follow the front.</p></li>
+      <li><img src="/agu26/media/tour/track-4-play.jpg" alt="Playback with the CME front held in place." loading="lazy" width="900" height="856">
+          <p><b>Play: the front stays put</b> Cancel, in the Track CME panel, restores the view.</p></li>
+    </ol>
+    <p class="note">Comets work the same way from the Track comet panel.</p>
+  </details>
+
+  <details class="task">
+    <summary>6. Take a still and a movie home <span>· every export gets a record beside it</span></summary>
+    <ol class="agu-steps">
+      <li><img src="/agu26/media/tour/home-1-copy-frame.jpg" alt="Edit menu with Copy Frame." loading="lazy" width="900" height="855">
+          <p><b>Copy the frame</b> <code>Edit › Copy Frame</code></p></li>
+      <li><img src="/agu26/media/tour/home-2-quick-share.jpg" alt="File menu with Quick Share." loading="lazy" width="900" height="856">
+          <p><b>Record one loop</b> <code>File › Quick Share</code>: an MP4 that plays anywhere.</p></li>
+      <li><img src="/agu26/media/tour/home-3-file-manager.jpg" alt="The finished movie shown in the file manager." loading="lazy" width="900" height="857">
+          <p><b>The movie opens in your file manager</b></p></li>
+      <li><img src="/agu26/media/tour/home-4-exports.jpg" alt="File menu with Open Exports Folder." loading="lazy" width="900" height="856">
+          <p><b>Find it again later</b> <code>File › Open Exports Folder</code></p></li>
+    </ol>
+    <p class="note">Quick Share leaves your recording settings alone.</p>
+  </details>
+
+  <h2 id="record"><span class="stop">Stop 4</span>Remake any movie from its record</h2>
+  <div class="agu-grid">
+    <div>
+      <p>Every still and movie gets a processing record, a <code>.hfrec</code> file, beside it. It lists the program
+         and build, every input file with its hash, each processing step in the order applied, the scene, what to
+         cite, and plain caveats such as "not a calibrated radiance". It also says what it could not pin down, such
+         as Helioviewer images that the server reprocesses.</p>
+      <ol>
+        <li>Drop the <code>.hfrec</code> on Studio, or choose <b>File › Open Export Record...</b></li>
+        <li>The scene opens in a new window and is drawn again. Studio compares it with the record and says
+            <b>Identical</b>, <b>Different</b> or <b>Cannot check</b>, and why. When a tolerance is allowed,
+            it can also say <b>Equivalent</b>.</li>
+        <li>From the same window you can copy a methods paragraph or LaTeX, or save the scene as a <code>.jhv</code> session.</li>
+      </ol>
+      <p>On a Mac with Peek installed, select a <code>.hfrec</code> in Finder and press Space to read it.</p>
+    </div>
+    <figure>
+      <img src="/agu26/media/tour/record-text.jpg" alt="An open export record listing inputs, steps and the verdict." loading="lazy" width="900" height="1000">
+      <figcaption><b>File › Open Export Record...</b> reloads the scene, redraws it, and reports the verdict.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="help"><span class="stop">Stop 5</span>Seven ways to find your way in Studio</h2>
+  <ul class="agu-ways">
+    <li><b>Search Controls</b><code>Cmd-K · Ctrl-K</code>, or the Help menu search box
+        <p>Type a control or menu item by name; Studio runs it or shows where it is.</p></li>
+    <li><b>Keyboard Shortcuts</b><code>Help › Keyboard Shortcuts... · Cmd-/</code>
+        <p>Every key binding in one searchable overlay.</p></li>
+    <li><b>Tours</b><code>Help › Tours</code>
+        <p>Eight guided tours that point at each control as you go.</p></li>
+    <li><b>Tips</b><code>Help › Tip of the Day...</code>
+        <p>35 tips, each with Show Me to point at its control.</p></li>
+    <li><b>Online Docs</b><a href="https://heliofits-studio.readthedocs.io"><code>heliofits-studio.readthedocs.io</code></a>
+        <p>The manual online and searchable.</p></li>
+    <li><b>User Manual</b><code>Help › Open User Manual</code>
+        <p>Every part of the app in detail, as a PDF.</p></li>
+    <li><b>Send Feedback</b><code>Help › Send Feedback...</code>
+        <p>Lands on my phone as a push notification. No account needed.</p></li>
   </ul>
 
-  <h2 id="record">4. Remake any movie from its record</h2>
-  <p>A <code>.hfrec</code> lists the program and build, every input file with its hash, each processing step in
-     the order applied, the scene, what to cite, and plain caveats such as "not a calibrated radiance".
-     It also says what it could not pin down, such as Helioviewer images that the server reprocesses.</p>
-  <ol>
-    <li>Drop the <code>.hfrec</code> on Studio, or choose <b>File › Open Export Record...</b></li>
-    <li>The scene opens in a new window and is drawn again; Studio compares it with the record and says
-        <b>Identical</b>, <b>Equivalent</b>, <b>Different</b> or <b>Cannot check</b>.</li>
-    <li>From the same window you can copy a methods paragraph or LaTeX, or save the scene as a <code>.jhv</code> session.</li>
-  </ol>
-  <p>On a Mac with Peek installed, select a <code>.hfrec</code> in Finder and press Space to read it.</p>
+  <h2 id="tools"><span class="stop">Stop 6</span>The toolbox</h2>
+  <p class="lede">Studio is one of six tools that put the Sun where you already work.
+     All of them are on <a href="/heliosoftware/">one page</a>.</p>
+  <div class="grid sw-grid">
+    <article class="card sw-card"><a href="/heliofits-studio/">
+      <img class="sw-icon sw-mark--lg" src="/assets/sw/heliofits-studio.png" alt="">
+      <p class="card__kicker">For your science</p>
+      <h3>HelioFITS Studio</h3>
+      <p>A desktop viewer for solar and heliospheric imagery, built around coronagraph and wide-field data such as
+         PUNCH, SOHO/LASCO and PROBA-3/ASPIICS. An unofficial fork of JHelioviewer.</p>
+      <p class="sw-meta">Download</p>
+    </a></article>
+    <article class="card sw-card"><a href="/heliofits/">
+      <img class="sw-icon sw-mark--lg" src="/assets/sw/heliofits.png" alt="">
+      <p class="card__kicker">For your Finder</p>
+      <h3>HelioFITS Peek</h3>
+      <p>Solar FITS files rendered as the Sun, right in Finder and Quick Look: the instrument's
+         colormap, real coordinates, and metadata you can search in Spotlight.</p>
+      <p class="sw-meta">macOS · free on the Mac App Store</p>
+    </a></article>
+    <article class="card sw-card"><a href="/rhef/">
+      <span class="sw-mark sw-mark--rhef sw-mark--lg" aria-hidden="true"></span>
+      <p class="card__kicker">For your figures</p>
+      <h3>RHEF</h3>
+      <p>The Radial Histogram Equalizing Filter: one call that brings out faint coronal structure
+         on the disk and off the limb, with no tuning.</p>
+      <p class="sw-meta">Python · pip install sunkit-image</p>
+    </a></article>
+    <article class="card sw-card"><a href="/heliogram/">
+      <img class="sw-icon sw-mark--lg" src="/assets/sw/heliogram.png" alt="">
+      <p class="card__kicker">For your screens</p>
+      <h3>Heliogram</h3>
+      <p>The live Sun as your desktop picture, your screen saver, or a wall of video.
+         Imagery from NASA's Solar Dynamics Observatory.</p>
+      <p class="sw-meta">macOS · direct download</p>
+    </a></article>
+    <article class="card sw-card"><a href="/sun.html">
+      <span class="sw-mark sw-mark--live sw-mark--lg" aria-hidden="true"></span>
+      <p class="card__kicker">For your browser</p>
+      <h3>The Sun, right now</h3>
+      <p>Near-real-time views of the Sun from NASA's SDO/AIA, radially normalized with RHE to pull
+         the faint corona into view, with a 48-hour timelapse for every channel.</p>
+      <p class="sw-meta">Any browser · updated every 20 minutes</p>
+    </a></article>
+    <article class="card sw-card"><a href="/shop.html">
+      <span class="sw-mark sw-mark--print sw-mark--lg" aria-hidden="true"></span>
+      <p class="card__kicker">For your wall</p>
+      <h3>My Heliogram</h3>
+      <p>Fine-art prints of the Sun from the same imagery and the same pipeline: real data,
+         made to hang on a wall.</p>
+      <p class="sw-meta">Web · myheliogram.com</p>
+    </a></article>
+  </div>
 
-  <h2 id="movies">5. The movies from the talk</h2>
-  <p>Small previews for watching; the records rebuild the full-size originals in Studio.</p>
-  <ul>
-    <li><b>Comet C/2025 R3 (PANSTARRS), April to May 2026</b>: PUNCH, LASCO C2 and C3, AIA 171, disk to 1 AU.
-        <a href="/agu26/media/comet-c2025r3.mp4">Preview (MP4)</a> · <a href="/agu26/media/comet-c2025r3.hfrec" download>Record (.hfrec)</a></li>
-    <li><b>CMEs of 2025-09-21 and 22, with in-situ timelines</b>: PUNCH, LASCO C2 and C3, GOES/SUVI 195.
-        <a href="/agu26/media/connect-2025-09-22.mp4">Preview (MP4)</a> · <a href="/agu26/media/connect-2025-09-22.hfrec" download>Record (.hfrec)</a></li>
-    <li><b>The radial transform, September 2025</b>: one control from the disk out to the PUNCH field.
-        <a href="/agu26/media/radial-transform-2025-09.mp4">Preview (MP4)</a> (made before records existed)</li>
-  </ul>
-
-  <h2 id="features">6. What Studio adds to JHelioviewer</h2>
-  <p>86 additions since the fork, grouped; bold ones are the first to try. Details are in the
+  <h3 id="features">What Studio adds to JHelioviewer</h3>
+  <p>86 additions since the fork, in seven groups; bold ones are the first to try. Details are in the
      <a href="https://heliofits-studio.readthedocs.io">manual</a> and the
      <a href="https://github.com/GillySpace27/HelioFITS-Studio/releases">release notes</a>.</p>
-  <h3>Data and formats</h3>
-<ul><li><b>PUNCH from SDAC, pinned version</b></li><li><b>Native LASCO FITS with background options</b></li><li>Multilayer FITS, polarized PUNCH planes</li><li>PUNCH Latest and live refresh</li><li>PROBA-3 ASPIICS products and kinds</li><li>Solar Orbiter EUI via SOAR</li><li>Synoptic charts wrapped on sphere</li><li>Local FITS library, one download store</li><li>Fetch FITS behind Helioviewer movies</li><li>Stream huge movies from disk</li><li>Review and postpone large downloads</li><li>Choose cache and export drives</li></ul>
-<h3>Filters and display</h3>
-<ul><li><b>RHEF radial histogram equalizing filter</b></li><li><b>Chain up to three weighted filters</b></li><li>Whole-movie Fourier and noise filters</li><li>RHEF shadows and highlights curve</li><li>Hold to compare with raw</li><li>Readout names what the layer shows</li><li>Badges flag visualization versus data</li><li>Colour table legend with data values</li><li>Levels typed in data units</li><li>HDR canvas on EDR Macs</li><li>10-bit deep colour canvas</li><li>Undo and redo for display changes</li></ul>
-<h3>Geometry and projections</h3>
-<ul><li><b>Helioradial projection, one warp control</b></li><li><b>Helioradial Unrolled strip</b></li><li>Circular crop independent of warp</li><li>Helioradial surface rendered in 3-D</li><li>Each image at its own observer</li><li>Observer Sky projection (experimental)</li><li>Celestial and Thomson sphere surfaces</li><li>Pick which observer sets the surface</li><li>Starfield from Hipparcos at true directions</li><li>Planets and Moon in the field</li><li>Dashed limb circle from any angle</li><li>Multiview with per-view zoom</li></ul>
-<h3>Tracking, events and timelines</h3>
-<ul><li><b>CME tracking from CACTus catalogue</b></li><li><b>Comet tracking and comet ephemerides</b></li><li>Identify Sun, Moon, planets under cursor</li><li>Find Moon-free PUNCH dates</li><li>Name stars from Hipparcos catalogue</li><li>Bodies-in-field timeline track</li><li>Pin body labels to view</li><li>Names events, comets, clusters, galaxies</li><li>Propagate CME fronts past LASCO</li><li>Cancel tracking restores warp and crop</li><li>IMAP solar wind timelines, no server</li><li>Open .cdf files as timeline layers</li><li>Event-interval lanes on shared axis</li><li>Colour levels for solar wind speed</li><li>Per-band y-axis, log or linear</li><li>Reorder and resize stacked panels</li><li>Timeline presets and manager</li><li>Animate controls with editable keys</li></ul>
-<h3>Reproducibility and Python</h3>
-<ul><li><b>Replay any export from its record</b></li><li><b>Send layer to Python (sunpy snippet)</b></li><li>Pixel-hash verdict: Identical or Different</li><li>Provenance stamped in every export</li><li>Methods paragraph and LaTeX from record</li><li>Bundle source data with exports</li><li>Session export with data and checksums</li><li>Reopen PNG to restore scene</li><li>SAMP link to astropy and others</li><li>Local API for scripts and assistants</li><li>Batch PNG export from command line</li><li>Decode parity checked against sunpy</li><li>Copy provenance for methods section</li></ul>
-<h3>3-D scene and spacecraft</h3>
-<ul><li><b>Spacecraft models at true positions</b></li><li><b>Instrument fields of view as cones</b></li><li>Spacecraft and Outside view buttons</li><li>Eleven bundled spacecraft models</li><li>Point clouds of CME reconstructions</li><li>Fields of view in flat projections</li><li>Coverage map of spacecraft viewpoints</li><li>Buoys link timeline rows to spacecraft</li><li>Orbit tracks and trails for models</li></ul>
-<h3>Movies and export</h3>
-<ul><li><b>Compare: blink, swipe, difference</b></li><li><b>Pizza: one Sun through every filter</b></li><li>Deep-colour movie, PNG and EXR export</li><li>Share-anywhere preset plays everywhere</li><li>Quick Share one-click looping movie</li><li>Templates with latest or relative dates</li><li>Parameter study builds movie sets</li><li>Presentation mode mirrors to projector</li><li>Shared display range stops strobing</li><li>Achieved playback rate readout</li></ul>
+  <details class="feat"><summary>Data and formats (12)</summary>
+<ul><li><b>PUNCH from SDAC, pinned version</b></li><li><b>Native LASCO FITS with background options</b></li><li>Multilayer FITS, polarized PUNCH planes</li><li>PUNCH Latest and live refresh</li><li>PROBA-3 ASPIICS products and kinds</li><li>Solar Orbiter EUI via SOAR</li><li>Synoptic charts wrapped on sphere</li><li>Local FITS library, one download store</li><li>Fetch FITS behind Helioviewer movies</li><li>Stream huge movies from disk</li><li>Review and postpone large downloads</li><li>Choose cache and export drives</li></ul></details>
+  <details class="feat"><summary>Filters and display (12)</summary>
+<ul><li><b>RHEF radial histogram equalizing filter</b></li><li><b>Chain up to three weighted filters</b></li><li>Whole-movie Fourier and noise filters</li><li>RHEF shadows and highlights curve</li><li>Hold to compare with raw</li><li>Readout names what the layer shows</li><li>Badges flag visualization versus data</li><li>Colour table legend with data values</li><li>Levels typed in data units</li><li>HDR canvas on EDR Macs</li><li>10-bit deep colour canvas</li><li>Undo and redo for display changes</li></ul></details>
+  <details class="feat"><summary>Geometry and projections (12)</summary>
+<ul><li><b>Helioradial projection, one warp control</b></li><li><b>Helioradial Unrolled strip</b></li><li>Circular crop independent of warp</li><li>Helioradial surface rendered in 3-D</li><li>Each image at its own observer</li><li>Observer Sky projection (experimental)</li><li>Celestial and Thomson sphere surfaces</li><li>Pick which observer sets the surface</li><li>Starfield from Hipparcos at true directions</li><li>Planets and Moon in the field</li><li>Dashed limb circle from any angle</li><li>Multiview with per-view zoom</li></ul></details>
+  <details class="feat"><summary>Tracking, events and timelines (18)</summary>
+<ul><li><b>CME tracking from CACTus catalogue</b></li><li><b>Comet tracking and comet ephemerides</b></li><li>Identify Sun, Moon, planets under cursor</li><li>Find Moon-free PUNCH dates</li><li>Name stars from Hipparcos catalogue</li><li>Bodies-in-field timeline track</li><li>Pin body labels to view</li><li>Names events, comets, clusters, galaxies</li><li>Propagate CME fronts past LASCO</li><li>Cancel tracking restores warp and crop</li><li>IMAP solar wind timelines, no server</li><li>Open .cdf files as timeline layers</li><li>Event-interval lanes on shared axis</li><li>Colour levels for solar wind speed</li><li>Per-band y-axis, log or linear</li><li>Reorder and resize stacked panels</li><li>Timeline presets and manager</li><li>Animate controls with editable keys</li></ul></details>
+  <details class="feat"><summary>Reproducibility and Python (13)</summary>
+<ul><li><b>Replay any export from its record</b></li><li><b>Send layer to Python (sunpy snippet)</b></li><li>Pixel-hash verdict: Identical or Different</li><li>Provenance stamped in every export</li><li>Methods paragraph and LaTeX from record</li><li>Bundle source data with exports</li><li>Session export with data and checksums</li><li>Reopen PNG to restore scene</li><li>SAMP link to astropy and others</li><li>Local API for scripts and assistants</li><li>Batch PNG export from command line</li><li>Decode parity checked against sunpy</li><li>Copy provenance for methods section</li></ul></details>
+  <details class="feat"><summary>3-D scene and spacecraft (9)</summary>
+<ul><li><b>Spacecraft models at true positions</b></li><li><b>Instrument fields of view as cones</b></li><li>Spacecraft and Outside view buttons</li><li>Eleven bundled spacecraft models</li><li>Point clouds of CME reconstructions</li><li>Fields of view in flat projections</li><li>Coverage map of spacecraft viewpoints</li><li>Buoys link timeline rows to spacecraft</li><li>Orbit tracks and trails for models</li></ul></details>
+  <details class="feat"><summary>Movies and export (10)</summary>
+<ul><li><b>Compare: blink, swipe, difference</b></li><li><b>Pizza: one Sun through every filter</b></li><li>Deep-colour movie, PNG and EXR export</li><li>Share-anywhere preset plays everywhere</li><li>Quick Share one-click looping movie</li><li>Templates with latest or relative dates</li><li>Parameter study builds movie sets</li><li>Presentation mode mirrors to projector</li><li>Shared display range stops strobing</li><li>Achieved playback rate readout</li></ul></details>
 
-  <h2 id="cite">7. Cite</h2>
+  <h2 id="cite"><span class="stop">Stop 7</span>Cite it, and find us</h2>
   <ul>
     <li>Gilly, C. R. (2026). HelioFITS Studio [Computer software]. Zenodo.
         <a href="https://doi.org/10.5281/zenodo.23541893">https://doi.org/10.5281/zenodo.23541893</a></li>
@@ -127,12 +371,23 @@ brew install --cask gillyspace27/tap/heliofits-suite</code></pre>
     <li>Gilly &amp; Cranmer (2025), <i>Solar Physics</i> 300, 174 (RHEF),
         <a href="https://doi.org/10.1007/s11207-025-02578-x">https://doi.org/10.1007/s11207-025-02578-x</a></li>
   </ul>
+  <p>Questions and requests: <a href="mailto:gilly@nwra.com">gilly@nwra.com</a>, or <b>Help › Send Feedback...</b> in Studio.</p>
   <p class="alt">PUNCH is a heliophysics mission to study the corona, solar wind, and space weather as an
      integrated system, and is part of NASA's Explorers program (Contract 80GSFC14C0014).
-     SOHO/LASCO, SDO/AIA and GOES/SUVI data courtesy of their teams; each record carries the full credits.
-     Questions and requests: <a href="mailto:gilly@nwra.com">gilly@nwra.com</a></p>
+     SOHO/LASCO, SDO/AIA and GOES/SUVI data courtesy of their teams; each record carries the full credits.</p>
 </main>
 <div data-include="footer"></div>
 <script src="/assets/site.js?v=202611262210"></script>
+<script>
+  (function () {
+    var v = document.getElementById('hero'), b = document.getElementById('heroPause');
+    if (!v || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    b.hidden = false;
+    var p = v.play(); if (p && p.catch) p.catch(function () { b.textContent = 'Play'; });
+    b.addEventListener('click', function () {
+      if (v.paused) { v.play(); b.textContent = 'Pause'; } else { v.pause(); b.textContent = 'Play'; }
+    });
+  })();
+</script>
 </body>
 </html>
