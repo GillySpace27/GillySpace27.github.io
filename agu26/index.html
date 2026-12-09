@@ -83,6 +83,12 @@
 .agu details.feat { max-width: none; margin: .6rem 0 0; }
 .agu pre { text-align: left; }
 .agu .alt { max-width: none; }
+.agu-table { overflow-x: auto; margin: .8rem 0 1.6rem; }
+.agu-table table { border-collapse: collapse; width: 100%; min-width: 40rem; font-size: .92rem; }
+.agu-table th, .agu-table td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+.agu-table thead th { color: var(--accent-text); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.agu-table tbody th { white-space: nowrap; }
+.agu-table code { font-size: .85em; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .agu-pause { display: none; } }
 </style>
 </head>
@@ -341,6 +347,42 @@ brew install --cask gillyspace27/tap/heliofits-suite</code></pre>
          made to hang on a wall.</p>
       <p class="sw-meta">Web · myheliogram.com</p>
     </a></article>
+  </div>
+
+  <h3 id="published">Where each one is published</h3>
+  <div class="agu-table" role="region" aria-label="Where each tool is published" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Tool</th><th scope="col">Get it</th><th scope="col">Releases and source</th><th scope="col">Cite</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="/heliofits-studio/">HelioFITS Studio</a></th>
+          <td><code>brew install --cask gillyspace27/tap/hfstudio</code>, or the <a href="/heliofits-studio/">download page</a></td>
+          <td><a href="https://github.com/GillySpace27/HelioFITS-Studio/releases">GitHub releases</a></td>
+          <td><a href="https://doi.org/10.5281/zenodo.23541893">10.5281/zenodo.23541893</a></td></tr>
+      <tr><th scope="row"><a href="/heliofits/">HelioFITS Peek</a></th>
+          <td><a href="https://apps.apple.com/app/id6790952544">Mac App Store</a>, or <code>brew install --cask gillyspace27/tap/hfpeek</code></td>
+          <td><a href="https://github.com/GillySpace27/HelioFITS-Peek/releases">GitHub releases</a></td>
+          <td><a href="https://doi.org/10.5281/zenodo.23749496">10.5281/zenodo.23749496</a></td></tr>
+      <tr><th scope="row">Both apps</th>
+          <td><code>brew install --cask gillyspace27/tap/heliofits-suite</code></td>
+          <td><a href="https://github.com/GillySpace27/homebrew-tap">Homebrew tap</a></td>
+          <td><a href="https://doi.org/10.5281/zenodo.23524598">10.5281/zenodo.23524598</a></td></tr>
+      <tr><th scope="row"><a href="/rhef/">RHEF</a></th>
+          <td><code>pip install sunkit-image</code>, then <a href="https://docs.sunpy.org/projects/sunkit-image/en/stable/api/sunkit_image.radial.rhef.html"><code>sunkit_image.radial.rhef</code></a></td>
+          <td><a href="https://github.com/sunpy/sunkit-image">sunpy/sunkit-image</a></td>
+          <td><a href="https://doi.org/10.1007/s11207-025-02578-x">Gilly &amp; Cranmer 2025</a>; IDL version <a href="https://doi.org/10.5281/zenodo.17226414">10.5281/zenodo.17226414</a></td></tr>
+      <tr><th scope="row">pyHelioFITS</th>
+          <td><code>pip install pyheliofits</code> (<a href="https://pypi.org/project/pyheliofits/">PyPI</a>)</td>
+          <td><a href="https://github.com/GillySpace27/pyHelioFITS">GitHub</a></td>
+          <td></td></tr>
+      <tr><th scope="row"><a href="/heliogram/">Heliogram</a></th>
+          <td><a href="/heliogram/">Download page</a>, or <code>brew install --cask gillyspace27/tap/heliogram</code></td>
+          <td></td><td></td></tr>
+      <tr><th scope="row"><a href="/sun.html">The Sun, right now</a></th>
+          <td>Any browser</td><td></td><td></td></tr>
+      <tr><th scope="row"><a href="/shop.html">My Heliogram</a></th>
+          <td><a href="https://myheliogram.com">myheliogram.com</a></td><td></td><td></td></tr>
+    </tbody>
+  </table>
   </div>
 
   <h3 id="features">What Studio adds to JHelioviewer</h3>
