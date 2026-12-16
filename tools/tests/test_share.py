@@ -20,7 +20,8 @@ import bake  # noqa: E402
 import check_site  # noqa: E402
 
 NODE = shutil.which("node")
-IDS = ["rainbow", "171", "193", "211", "304", "335", "94", "131", "1600", "1700", "composite_uv", "dem"]
+IDS = ["rainbow", "171", "193", "211", "304", "335", "94", "131", "1600", "1700", "composite_uv", "dem",
+       "lasco_c2", "lasco_c3", "ccor1", "hmi_ic", "hmi_b"]
 
 
 def read(rel: str) -> str:

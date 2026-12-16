@@ -592,6 +592,31 @@
       "id": "dem",
       "title": "Temperature map (DEM)",
       "og_image": "https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_dem_1k.png"
+    },
+    {
+      "id": "lasco_c2",
+      "title": "LASCO C2 coronagraph",
+      "og_image": "https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_lasco_c2_1k.png"
+    },
+    {
+      "id": "lasco_c3",
+      "title": "LASCO C3 coronagraph",
+      "og_image": "https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_lasco_c3_1k.png"
+    },
+    {
+      "id": "ccor1",
+      "title": "CCOR-1 coronagraph",
+      "og_image": "https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_ccor1_1k.png"
+    },
+    {
+      "id": "hmi_ic",
+      "title": "HMI continuum",
+      "og_image": "https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_hmi_ic_1k.png"
+    },
+    {
+      "id": "hmi_b",
+      "title": "HMI magnetogram",
+      "og_image": "https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_hmi_b_1k.png"
     }
   ]
 }

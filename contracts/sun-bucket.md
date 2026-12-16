@@ -18,7 +18,7 @@ read; `sun.html:140`). Imagery is in S3, not R2.
 
 ## Product ids
 
-The 12 ids in `sun.html` `PRODUCTS` order. The check fails when this block and
+The 17 ids in `sun.html` `PRODUCTS` order (append-only; the last five are pass-through, 2026-12-15). The check fails when this block and
 `PRODUCTS` disagree. Nobody edits `PRODUCTS` (HG-4 and SB-6 parse it).
 
 ```ids
@@ -34,6 +34,11 @@ rainbow
 1700
 composite_uv
 dem
+lasco_c2
+lasco_c3
+ccor1
+hmi_ic
+hmi_b
 ```
 
 ## manifest/<id>.json

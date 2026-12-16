@@ -13,6 +13,11 @@ rainbow
 1700
 composite_uv
 dem
+lasco_c2
+lasco_c3
+ccor1
+hmi_ic
+hmi_b
 ```
 
 ```fields

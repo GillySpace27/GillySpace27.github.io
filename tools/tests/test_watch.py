@@ -130,7 +130,7 @@ class SunTests(unittest.TestCase):
             fresh = watch.probe_sun(base, REPO, bucket=bucket, now=t0 + dt.timedelta(minutes=30))
             stale = watch.probe_sun(base, REPO, bucket=bucket,
                                     now=t0 + dt.timedelta(hours=watch.SUN_STALE_HOURS + 1))
-        self.assertEqual(len(fresh), 13, fresh)          # image_times.txt + 12 manifests
+        self.assertEqual(len(fresh), 18, fresh)          # image_times.txt + 17 manifests
         self.assertEqual(fresh[0].level, "PASS", fresh[0])
         self.assertFalse([r for r in fresh if "missing contract field" in r.msg], fresh)
         self.assertEqual(stale[0].level, "FAIL", stale[0])

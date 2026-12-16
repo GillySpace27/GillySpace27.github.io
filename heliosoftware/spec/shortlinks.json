@@ -82,6 +82,11 @@
       "kind": "redirect"
     },
     {
+      "path": "s/ccor1/",
+      "target": "https://gilly.space/sun.html#ccor1",
+      "kind": "redirect"
+    },
+    {
       "path": "s/composite_uv/",
       "target": "https://gilly.space/sun.html#composite_uv",
       "kind": "redirect"
@@ -89,6 +94,26 @@
     {
       "path": "s/dem/",
       "target": "https://gilly.space/sun.html#dem",
+      "kind": "redirect"
+    },
+    {
+      "path": "s/hmi_b/",
+      "target": "https://gilly.space/sun.html#hmi_b",
+      "kind": "redirect"
+    },
+    {
+      "path": "s/hmi_ic/",
+      "target": "https://gilly.space/sun.html#hmi_ic",
+      "kind": "redirect"
+    },
+    {
+      "path": "s/lasco_c2/",
+      "target": "https://gilly.space/sun.html#lasco_c2",
+      "kind": "redirect"
+    },
+    {
+      "path": "s/lasco_c3/",
+      "target": "https://gilly.space/sun.html#lasco_c3",
       "kind": "redirect"
     },
     {
