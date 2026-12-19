@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Model Sequence: a Claude field guide</title>
+<title>The Model Sequence: a frontier model field guide</title>
+<meta name="description" content="Twelve frontier AI models across Anthropic Claude, OpenAI GPT-6, and Google Gemini plotted like an H-R diagram: capability against latency, priced by point size, with an interactive reasoning-effort console and cost estimator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Martian+Mono:wght@300..700&display=swap" rel="stylesheet">
@@ -18,10 +19,25 @@
   --ink:#E9EDF6;
   --mut:#93A0B8;
   --dim:#5C6A85;
-  --haiku:#8FD0FF;
+  /* Provider family base hues */
+  --p-claude:#FFA65C;
+  --p-openai:#2DD4BF;
+  --p-gemini:#A78BFA;
+  /* Claude models (warm solar circles) */
+  --haiku:#FFD6A5;
   --sonnet:#FFDF8E;
   --opus:#FFA65C;
   --fable:#FF6F61;
+  /* OpenAI models (teal/emerald diamonds) */
+  --luna:#A5F3FC;
+  --terra:#5EEAD4;
+  --sol:#2DD4BF;
+  --astra:#34D399;
+  /* Gemini models (lavender/indigo 4-point stars) */
+  --flashlite:#DDD6FE;
+  --helium:#C084FC;
+  --neon:#A78BFA;
+  --carbon:#7C8CFF;
   --accent:#FFA65C;
   --disp:"Bricolage Grotesque", system-ui, sans-serif;
   --body:"Atkinson Hyperlegible", system-ui, sans-serif;
@@ -39,27 +55,46 @@ body{
   overflow-x:hidden;
 }
 #field{position:fixed;inset:0;z-index:0;pointer-events:none}
-.wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 20px 120px}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px 120px}
 
 /* ---------- header ---------- */
-.masthead{padding:64px 0 20px}
+.masthead{padding:56px 0 18px}
 .eyebrow{
-  font-family:var(--mono);font-size:11px;letter-spacing:.22em;
-  color:var(--dim);text-transform:uppercase;display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+  color:var(--dim);text-transform:uppercase;display:flex;gap:12px;flex-wrap:wrap;align-items:center;
 }
 .eyebrow .live{color:var(--accent);transition:color .4s}
 .eyebrow .pip{width:5px;height:5px;border-radius:50%;background:var(--line2);display:inline-block}
 h1{
   font-family:var(--disp);font-weight:750;
   font-size:clamp(42px,7.5vw,84px);
-  line-height:.98;letter-spacing:-.02em;margin:18px 0 16px;
+  line-height:.98;letter-spacing:-.02em;margin:16px 0 14px;
 }
 h1 .thin{font-weight:300;color:var(--mut)}
-.lede{max-width:640px;color:var(--mut);font-size:17.5px}
+.lede{max-width:690px;color:var(--mut);font-size:17px}
 .lede b{color:var(--ink);font-weight:700}
 
+/* ---------- provider filter bar ---------- */
+.pbar{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  margin-bottom:14px;
+}
+.pbtn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 14px;border-radius:99px;border:1px solid var(--line);
+  background:var(--panel);color:var(--mut);cursor:pointer;transition:.18s;
+}
+.pbtn:hover{border-color:var(--line2);color:var(--ink)}
+.pbtn.on{background:var(--ink);border-color:var(--ink);color:#0A0E18;font-weight:700}
+.pbtn[data-p="claude"].on{background:var(--p-claude);border-color:var(--p-claude)}
+.pbtn[data-p="openai"].on{background:var(--p-openai);border-color:var(--p-openai)}
+.pbtn[data-p="gemini"].on{background:var(--p-gemini);border-color:var(--p-gemini)}
+.pbtn .gl{font-size:12px;line-height:1}
+.pbar-note{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-left:auto}
+
 /* ---------- sections ---------- */
-section{margin-top:72px}
+section{margin-top:70px}
 .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:18px;flex-wrap:wrap}
 .sec-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
 .sec-title{font-family:var(--disp);font-weight:650;font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em}
@@ -72,24 +107,29 @@ section{margin-top:72px}
   padding:10px 8px 4px;position:relative;
 }
 .hr-frame svg{width:100%;height:auto;display:block}
-.hr-hint{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-align:center;padding:6px 0 10px;letter-spacing:.08em}
+.hr-hint{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-align:center;padding:6px 10px 10px;letter-spacing:.08em}
 .axis{font-family:var(--mono);font-size:10px;fill:var(--dim);letter-spacing:.14em}
 .tick{font-family:var(--mono);font-size:9px;fill:var(--dim)}
 .gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:2 6}
-.seq-band{fill:url(#bandGrad);opacity:.5}
-.star{cursor:pointer;outline:none}
-.star .halo{opacity:.28;transition:opacity .3s}
+.seq-band{fill:url(#bandGrad);opacity:.48}
+.track{fill:none;stroke-width:1.4;stroke-dasharray:3 5;opacity:.24;transition:opacity .3s}
+.track.hi{opacity:.55}
+.track.dim{opacity:.05}
+.star{cursor:pointer;outline:none;transition:opacity .3s}
+.star.dim{opacity:.14}
+.star .halo{opacity:.24;transition:opacity .3s}
 .star .ring{fill:none;stroke-width:1.5;opacity:0;transition:opacity .25s;stroke-dasharray:3 4}
-.star.sel .ring{opacity:.9}
-.star:hover .halo,.star:focus-visible .halo{opacity:.55}
+.star.sel .ring{opacity:.95}
+.star:hover .halo,.star:focus-visible .halo{opacity:.58}
 .star:focus-visible .core{stroke:var(--ink);stroke-width:2}
-.star-label{font-family:var(--mono);font-size:11px;fill:var(--mut);letter-spacing:.06em}
-.star.sel .star-label{fill:var(--ink)}
+.star-label{font-family:var(--mono);font-size:10.5px;fill:var(--mut);letter-spacing:.05em;transition:fill .2s}
+.star.sel .star-label{fill:var(--ink);font-weight:600}
 .star-sub{font-family:var(--mono);font-size:8.5px;fill:var(--dim)}
-.mythos{opacity:.55}
+.mythos{opacity:.55;transition:opacity .3s}
+.mythos.dim{opacity:.1}
 .mythos circle{fill:none;stroke:var(--fable);stroke-dasharray:2 5;stroke-width:1}
-.mythos text{font-family:var(--mono);font-size:8.5px;fill:var(--dim)}
-@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.72}}
+.mythos text{font-family:var(--mono);font-size:8px;fill:var(--dim)}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.74}}
 .tw .core{animation:twinkle 3.2s ease-in-out infinite}
 .tw2 .core{animation:twinkle 4.1s ease-in-out infinite .8s}
 .tw3 .core{animation:twinkle 3.7s ease-in-out infinite 1.6s}
@@ -100,32 +140,54 @@ section{margin-top:72px}
   *{transition:none!important;animation:none!important}
 }
 
+/* ---------- quick model picker strip ---------- */
+.mstrip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin-bottom:14px;
+}
+.mgroup{
+  background:var(--bg2);border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px;
+}
+.mgroup-h{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  margin-bottom:8px;display:flex;align-items:center;gap:7px;
+}
+.mgroup-btns{display:flex;gap:6px;flex-wrap:wrap}
+.mpill{
+  font-family:var(--mono);font-size:10.5px;
+  padding:5px 10px;border-radius:99px;border:1px solid var(--line);
+  background:var(--bg);color:var(--mut);cursor:pointer;transition:.16s;
+}
+.mpill:hover{border-color:var(--line2);color:var(--ink)}
+.mpill.on{color:#0A0E18;font-weight:700}
+
 /* ---------- model card ---------- */
 .mcard{
   border:1px solid var(--line);border-radius:var(--r);
   background:var(--panel);overflow:hidden;
   border-top:3px solid var(--accent);transition:border-color .4s;
 }
-.mcard-top{display:grid;grid-template-columns:1.15fr 1fr;gap:0}
+.mcard-top{display:grid;grid-template-columns:1.12fr 1fr;gap:0}
 .mcard-id{padding:28px 30px;border-right:1px solid var(--line)}
-.mclass{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;transition:color .4s}
-.mname{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.4vw,44px);letter-spacing:-.015em;margin:8px 0 4px}
-.mtag{color:var(--mut);font-size:16px;max-width:400px}
+.mclass{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;transition:color .4s}
+.mname{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.2vw,42px);letter-spacing:-.015em;margin:8px 0 4px}
+.mtag{color:var(--mut);font-size:15.5px;max-width:440px}
 .mid-chip{
-  display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;
   font-family:var(--mono);font-size:12px;color:var(--mut);
   background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;
 }
 .mid-chip i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;transition:background .4s}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
 .badge{
-  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
-  border:1px solid var(--line2);color:var(--mut);border-radius:99px;padding:4px 11px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--line2);color:var(--mut);border-radius:99px;padding:4px 10px;
 }
 .badge.hot{border-color:var(--accent);color:var(--accent);transition:all .4s}
-.specs{padding:22px 30px;display:grid;grid-template-columns:1fr 1fr;gap:2px 28px;align-content:center}
-.spec{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:9px 0;font-size:14px}
-.spec b{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--ink);text-align:right}
+.specs{padding:22px 28px;display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;align-content:center}
+.spec{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:8px 0;font-size:13.5px}
+.spec b{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--ink);text-align:right}
 .spec span{color:var(--dim)}
 .mcard-bottom{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .mlist{padding:22px 30px}
@@ -142,30 +204,36 @@ section{margin-top:72px}
 
 /* ---------- decision helper ---------- */
 .helper{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:28px 30px}
-.q{margin-bottom:22px}
-.q-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
+.q{margin-bottom:20px}
+.q-label{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
 .q-label em{color:var(--ink);font-style:normal}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .opt{
   font-family:var(--body);font-size:14px;color:var(--mut);
   background:var(--bg);border:1px solid var(--line);border-radius:10px;
-  padding:9px 16px;cursor:pointer;transition:.18s;
+  padding:9px 15px;cursor:pointer;transition:.18s;
 }
 .opt:hover{border-color:var(--line2);color:var(--ink)}
 .opt.on{background:var(--accent);border-color:var(--accent);color:#0A0E18;font-weight:700}
 .verdict{
-  margin-top:8px;border-radius:12px;border:1px solid var(--line2);
+  margin-top:10px;border-radius:12px;border:1px solid var(--line2);
   background:linear-gradient(135deg,var(--bg2),var(--panel2));
   padding:24px 26px;display:none;
 }
 .verdict.show{display:block;animation:rise .45s ease}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.v-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.v-star{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 0 24px 2px currentColor;background:currentColor}
+.v-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.v-glyph{
+  width:42px;height:42px;border-radius:50%;flex:none;
+  display:grid;place-items:center;font-size:20px;
+  background:rgba(255,255,255,.06);border:1.5px solid currentColor;
+  box-shadow:0 0 22px -2px currentColor;
+}
 .v-name{font-family:var(--disp);font-weight:700;font-size:26px}
+.v-prov{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .v-effort{
-  font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
-  border:1px solid currentColor;border-radius:99px;padding:5px 14px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid currentColor;border-radius:99px;padding:5px 13px;
 }
 .v-why{margin-top:14px;list-style:none}
 .v-why li{padding:3px 0 3px 18px;position:relative;color:var(--mut);font-size:14.5px}
@@ -175,56 +243,62 @@ section{margin-top:72px}
 
 /* ---------- effort console ---------- */
 .console{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
-.console-main{display:grid;grid-template-columns:1fr 260px;gap:0}
-.throttle{padding:28px 30px}
-.rail{display:flex;gap:6px;margin:6px 0 22px}
+.console-main{display:grid;grid-template-columns:1fr 250px;gap:0}
+.throttle{padding:26px 30px}
+.rail{display:flex;gap:6px;margin:6px 0 20px}
 .stop{
-  flex:1;text-align:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
-  padding:12px 4px;border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  flex:1;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  padding:11px 4px;border:1px solid var(--line);border-radius:10px;cursor:pointer;
   color:var(--dim);background:var(--bg);transition:.18s;text-transform:uppercase;
 }
 .stop:hover{color:var(--ink);border-color:var(--line2)}
 .stop.on{color:#0A0E18;background:var(--accent);border-color:var(--accent);font-weight:700}
-.e-title{font-family:var(--disp);font-weight:700;font-size:24px;margin-bottom:4px}
-.e-desc{color:var(--mut);font-size:15px;min-height:48px}
+.stop.def:not(.on)::after{content:" ●";font-size:7px;vertical-align:middle;color:var(--accent)}
+.stop.na{opacity:.42}
+.e-title{font-family:var(--disp);font-weight:700;font-size:23px;margin-bottom:4px}
+.e-desc{color:var(--mut);font-size:14.5px;min-height:44px}
 .e-rows{margin-top:16px;display:grid;gap:10px}
 .e-row{display:grid;grid-template-columns:118px 1fr;gap:14px;font-size:13.5px;align-items:baseline}
 .e-row .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 .e-row .v{color:var(--mut)}
 .spendbar{display:flex;gap:4px;align-items:center}
-.spendbar i{width:26px;height:8px;border-radius:3px;background:var(--line)}
+.spendbar i{width:24px;height:8px;border-radius:3px;background:var(--line)}
 .spendbar i.f{background:var(--accent);transition:background .3s}
-.support{display:flex;gap:6px;flex-wrap:wrap}
+.support{display:flex;gap:5px;flex-wrap:wrap}
 .sup{
-  font-family:var(--mono);font-size:10px;border-radius:99px;padding:3px 10px;
+  font-family:var(--mono);font-size:9.5px;border-radius:99px;padding:3px 9px;
   border:1px solid var(--line2);color:var(--mut);
 }
 .sup.y{border-color:currentColor}
-.sup.n{opacity:.38;text-decoration:line-through}
+.sup.n{opacity:.32;text-decoration:line-through}
 .corona-box{
   border-left:1px solid var(--line);display:flex;flex-direction:column;
   align-items:center;justify-content:center;padding:20px;background:var(--bg2);gap:10px;
 }
-.corona-box svg{width:170px;height:170px}
-.corona-cap{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;text-align:center}
+.corona-box svg{width:166px;height:166px}
+.corona-cap{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;text-align:center}
 .cring{fill:none;stroke:var(--accent);transition:opacity .45s, stroke .45s}
 .ccore{fill:var(--accent);transition:fill .45s}
 .console-guides{border-top:1px solid var(--line);padding:24px 30px;background:var(--panel)}
-.g-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.g-groups{display:grid;gap:10px;margin-bottom:14px}
+.g-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g-plbl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;min-width:74px}
 .g-tab{
-  font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:7px 14px;border-radius:99px;
-  border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;transition:.18s;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:6px 12px;border-radius:99px;
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;transition:.16s;
 }
+.g-tab:hover{border-color:var(--line2);color:var(--ink)}
 .g-tab.on{color:#0A0E18;font-weight:700}
-.g-body{color:var(--mut);font-size:14.5px;max-width:760px}
+.g-body{color:var(--mut);font-size:14.5px;max-width:820px}
 .g-body b{color:var(--ink)}
 .codebox{
-  margin-top:20px;background:#060910;border:1px solid var(--line);border-radius:10px;
+  margin-top:18px;background:#060910;border:1px solid var(--line);border-radius:10px;
   font-family:var(--mono);font-size:12px;line-height:1.75;padding:16px 18px;overflow-x:auto;
   position:relative;color:#B9C4DC;
 }
-.codebox .c1{color:#5C6A85}.codebox .c2{color:var(--sonnet)}.codebox .c3{color:var(--haiku)}
+.codebox .c1{color:#5C6A85}.codebox .c2{color:var(--sonnet)}.codebox .c3{color:var(--luna)}
 .codebox .eff{color:var(--accent);font-weight:700;transition:color .3s}
+.codebox .warn{color:#FF8B8B}
 .copybtn{
   position:absolute;top:10px;right:10px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
   background:var(--panel2);border:1px solid var(--line2);color:var(--mut);border-radius:7px;
@@ -233,13 +307,14 @@ section{margin-top:72px}
 .copybtn:hover{color:var(--ink)}
 .gotchas{border-top:1px solid var(--line);padding:22px 30px;background:var(--bg2)}
 .gotchas h4{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin-bottom:12px}
-.gotchas ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}
+.gotchas ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
 .gotchas li{padding-left:20px;position:relative;color:var(--mut);font-size:13.5px}
 .gotchas li::before{content:"!";position:absolute;left:0;top:0;font-family:var(--mono);color:var(--accent);font-weight:700}
 .gotchas b{color:var(--ink)}
+.gotchas code{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
 
 /* ---------- task library ---------- */
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .search{
   flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
   color:var(--ink);font-family:var(--body);font-size:14.5px;padding:11px 16px;outline:none;
@@ -249,63 +324,82 @@ section{margin-top:72px}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{
   font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
-  padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);
-  color:var(--mut);cursor:pointer;transition:.18s;
+  padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);
+  color:var(--mut);cursor:pointer;transition:.16s;
 }
-.chip:hover{color:var(--ink)}
+.chip:hover{color:var(--ink);border-color:var(--line2)}
 .chip.on{background:var(--ink);color:#0A0E18;border-color:var(--ink);font-weight:700}
 .tcount{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:auto}
-.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:12px}
 .tcard{
   border:1px solid var(--line);border-radius:12px;background:var(--panel);
   padding:18px 20px 16px;cursor:pointer;transition:.18s;display:flex;flex-direction:column;gap:8px;
 }
 .tcard:hover{border-color:var(--line2);transform:translateY(-2px)}
-.tcat{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.tcat{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
 .ttitle{font-family:var(--disp);font-weight:600;font-size:16.5px;line-height:1.35}
 .twhy{color:var(--mut);font-size:13.5px;flex:1}
-.tfoot{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.tfoot{display:flex;gap:7px;align-items:center;margin-top:6px;flex-wrap:wrap}
 .mbadge{
-  display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
-  border:1px solid;border-radius:99px;padding:4px 12px;
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
+  border:1px solid;border-radius:99px;padding:4px 11px;
 }
-.mbadge i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
 .ebadge{
-  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
-  border:1px solid var(--line2);color:var(--mut);border-radius:99px;padding:4px 11px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--line2);color:var(--mut);border-radius:99px;padding:4px 10px;
 }
 .empty{color:var(--dim);font-size:14.5px;padding:26px 4px;display:none}
 
 /* ---------- table ---------- */
 .tbl-frame{border:1px solid var(--line);border-radius:var(--r);overflow:auto;background:var(--panel)}
-table{width:100%;border-collapse:collapse;min-width:820px}
-th,td{padding:13px 16px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--line);white-space:nowrap}
+table{width:100%;border-collapse:collapse;min-width:920px}
+th,td{padding:12px 14px;text-align:left;font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{
-  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
   color:var(--dim);cursor:pointer;user-select:none;background:var(--bg2);position:sticky;top:0;
 }
 th:hover{color:var(--ink)}
 th .arr{opacity:.35;font-size:9px}
 th.sorted{color:var(--accent)}
 td{color:var(--mut);font-family:var(--mono);font-size:12px}
-td.mcell{font-family:var(--body);font-size:14px;color:var(--ink);font-weight:700}
-td .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:9px;vertical-align:baseline}
+td.mcell{font-family:var(--body);font-size:14px;color:var(--ink);font-weight:700;cursor:pointer}
+td.mcell:hover{text-decoration:underline}
+td .gl{display:inline-block;margin-right:8px;font-size:12px}
+td .ptag{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-left:7px;font-weight:400}
 tr:last-child td{border-bottom:none}
-.tbl-note{color:var(--dim);font-size:12.5px;margin-top:10px;font-family:var(--mono)}
+.tbl-note{color:var(--dim);font-size:12.5px;margin-top:10px;font-family:var(--mono);line-height:1.6}
+
+/* ---------- cost estimator ---------- */
+.calc{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px 28px;display:grid;grid-template-columns:minmax(220px,1fr) 2.1fr;gap:28px}
+.calc-in{display:grid;gap:12px;align-content:start}
+.calc-in label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:grid;gap:5px}
+.calc-in input[type="number"]{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:var(--mono);font-size:14px;padding:8px 10px;outline:none}
+.calc-in input[type="number"]:focus{border-color:var(--accent)}
+.calc-chk{display:flex!important;align-items:center;gap:9px;cursor:pointer;color:var(--mut)!important;margin-top:4px}
+.calc-chk input{accent-color:var(--accent);width:15px;height:15px}
+.calc-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.calc-out{display:grid;gap:9px;align-content:start}
+.crow{display:grid;grid-template-columns:170px 1fr auto;gap:12px;align-items:center;font-size:13px}
+.crow .nm{font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.crow .tier{font-family:var(--mono);font-size:9px;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:1px 5px;font-weight:400}
+.crow .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.crow .bar i{display:block;height:100%;border-radius:4px}
+.crow .amt{font-family:var(--mono);font-size:12px;color:var(--ink);min-width:82px;text-align:right}
+.crow .amt small{display:block;color:var(--dim);font-size:9.5px}
 
 /* ---------- footer ---------- */
 footer{margin-top:90px;border-top:1px solid var(--line);padding-top:26px;color:var(--dim);font-size:13px}
 footer a{color:var(--mut)}
 footer a:hover{color:var(--ink)}
-footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var(--mono);font-size:11.5px}
+footer .srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin-top:14px;font-family:var(--mono);font-size:11.5px}
+footer .src-col{display:flex;flex-direction:column;gap:4px}
+footer .src-col span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
 
-/* ---------- site nav (matches gilly.space header, restyled for this page's
-   palette; site.css is deliberately NOT loaded, it would override this
-   page's bespoke type and color system) ---------- */
+/* ---------- site nav ---------- */
 .skip-link{position:absolute;left:-9999px;top:0;z-index:20;background:var(--panel);color:var(--ink);padding:10px 14px}
 .skip-link:focus{left:0}
 .sitebar{position:relative;z-index:2;border-bottom:1px solid var(--line);background:rgba(7,11,20,.72);backdrop-filter:blur(8px)}
-.sitebar__inner{max-width:1060px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.sitebar__inner{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .sitebar .brand{font-family:var(--disp);font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
 .sitebar .brand .dot{color:var(--accent)}
 .sitebar nav{display:flex;gap:4px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
@@ -313,24 +407,9 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
 .sitebar nav a:hover{color:var(--ink);background:var(--panel2)}
 .sitebar nav a[aria-current="page"]{color:var(--ink);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--accent)}
 
-/* ---------- cost estimator ---------- */
-.calc{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px 30px;display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:28px}
-.calc-in{display:grid;gap:12px;align-content:start}
-.calc-in label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:grid;gap:5px}
-.calc-in input{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:var(--mono);font-size:14px;padding:8px 10px;outline:none}
-.calc-in input:focus{border-color:var(--accent)}
-.calc-out{display:grid;gap:10px;align-content:start}
-.crow{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;font-size:13.5px}
-.crow .nm{font-weight:700;color:var(--ink)}
-.crow .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.crow .bar i{display:block;height:100%;border-radius:4px}
-.crow .amt{font-family:var(--mono);font-size:12.5px;color:var(--ink);min-width:72px;text-align:right}
-.crow .amt small{display:block;color:var(--dim);font-size:10px}
-.stop.def:not(.on)::after{content:" ●";font-size:7px;vertical-align:middle;color:var(--accent)}
-@media(max-width:700px){.calc{grid-template-columns:1fr}}
-
 /* ---------- responsive ---------- */
-@media(max-width:840px){
+@media(max-width:880px){
+  .mstrip{grid-template-columns:1fr}
   .mcard-top,.mcard-bottom{grid-template-columns:1fr}
   .mcard-id{border-right:none;border-bottom:1px solid var(--line)}
   .mlist+.mlist{border-left:none;border-top:1px solid var(--line)}
@@ -338,17 +417,19 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
   .console-main{grid-template-columns:1fr}
   .corona-box{border-left:none;border-top:1px solid var(--line)}
   .gotchas ul{grid-template-columns:1fr}
-  .sec-note{margin-left:0;width:100%}
+  .sec-note,.pbar-note{margin-left:0;width:100%}
+  .calc{grid-template-columns:1fr}
 }
 @media(max-width:560px){
   .rail{flex-wrap:wrap}
   .stop{flex:1 1 30%}
+  .crow{grid-template-columns:130px 1fr auto}
 }
 </style>
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
-<a class="skip-link" href="#diagram">Skip to content</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="sitebar">
   <div class="sitebar__inner">
     <a class="brand" href="/">gilly<span class="dot">.</span>space</a>
@@ -363,104 +444,193 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
     </nav>
   </div>
 </div>
-<div class="wrap">
+
+<main id="main" class="wrap">
 
 <!-- ============ MASTHEAD ============ -->
 <header class="masthead">
   <div class="eyebrow">
-    <span>Field guide · Claude lineup</span><span class="pip"></span>
-    <span>Specs verified 2026-10-01</span><span class="pip"></span>
+    <span>Field guide · Claude · OpenAI · Gemini</span><span class="pip"></span>
+    <span>Specs verified 2026-12-19</span><span class="pip"></span>
     <span class="live" id="liveModel">Selected: Claude Opus 5.5</span>
   </div>
   <h1>The Model<br>Sequence<span class="thin">.</span></h1>
-  <p class="lede">Four models, plotted the way an astronomer would: <b>capability against latency</b>, priced by point size. It's not quite a main sequence (more of a giant branch), but the physics of the tradeoff is real. Pick a star and the whole guide follows.</p>
+  <p class="lede">Twelve frontier models across three providers, plotted the way an astronomer would: <b>capability against latency</b>, priced by point size. OpenAI named its ladder after celestial bodies, Google reached for stellar nucleosynthesis, and Anthropic kept its literary sequence. Pick any star and the whole guide follows.</p>
 </header>
 
 <!-- ============ H-R DIAGRAM ============ -->
 <section id="diagram">
+  <div class="pbar" id="hrFilter" role="group" aria-label="Filter diagram by provider">
+    <button class="pbtn on" data-p="all">All providers (12)</button>
+    <button class="pbtn" data-p="claude"><span class="gl" style="color:var(--p-claude)">●</span> Anthropic · Claude</button>
+    <button class="pbtn" data-p="openai"><span class="gl" style="color:var(--p-openai)">◆</span> OpenAI · GPT-6</button>
+    <button class="pbtn" data-p="gemini"><span class="gl" style="color:var(--p-gemini)">✦</span> Google · Gemini</button>
+    <span class="pbar-note">● Claude · ◆ OpenAI · ✦ Gemini</span>
+  </div>
   <div class="hr-frame">
-    <svg viewBox="0 0 780 470" role="group" aria-label="Capability versus latency diagram of the four current Claude models">
+    <svg viewBox="0 0 880 510" role="group" aria-label="Capability versus latency diagram of twelve current models across Anthropic Claude, OpenAI GPT-6, and Google Gemini">
       <defs>
         <linearGradient id="bandGrad" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#8FD0FF" stop-opacity=".05"/>
-          <stop offset=".5" stop-color="#FFDF8E" stop-opacity=".07"/>
+          <stop offset="0" stop-color="#A5F3FC" stop-opacity=".05"/>
+          <stop offset=".5" stop-color="#A78BFA" stop-opacity=".06"/>
           <stop offset="1" stop-color="#FF6F61" stop-opacity=".08"/>
         </linearGradient>
-        <filter id="glowH" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="glowH" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6.5"/></filter>
         <filter id="glowB" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="12"/></filter>
       </defs>
 
       <!-- grid -->
       <g>
-        <line class="gridline" x1="70" y1="110" x2="740" y2="110"/>
-        <line class="gridline" x1="70" y1="200" x2="740" y2="200"/>
-        <line class="gridline" x1="70" y1="290" x2="740" y2="290"/>
-        <line class="gridline" x1="70" y1="380" x2="740" y2="380"/>
+        <line class="gridline" x1="78" y1="110" x2="846" y2="110"/>
+        <line class="gridline" x1="78" y1="200" x2="846" y2="200"/>
+        <line class="gridline" x1="78" y1="290" x2="846" y2="290"/>
+        <line class="gridline" x1="78" y1="380" x2="846" y2="380"/>
       </g>
 
       <!-- sequence band -->
-      <polygon class="seq-band" points="95,395 240,330 640,95 705,45 705,140 250,395"/>
+      <polygon class="seq-band" points="104,424 275,360 660,115 805,46 805,190 305,436"/>
+
+      <!-- evolutionary tracks per provider -->
+      <polyline class="track" data-p="claude" stroke="#FFA65C" points="134,334 338,240 540,138 692,82"/>
+      <polyline class="track" data-p="openai" stroke="#2DD4BF" points="244,372 320,304 606,220 792,114"/>
+      <polyline class="track" data-p="gemini" stroke="#A78BFA" points="150,416 430,278 512,204 712,180"/>
 
       <!-- axes -->
-      <line x1="70" y1="30" x2="70" y2="410" stroke="#2A3A5E" stroke-width="1.5"/>
-      <line x1="70" y1="410" x2="740" y2="410" stroke="#2A3A5E" stroke-width="1.5"/>
-      <text class="axis" x="405" y="446" text-anchor="middle">◀ FASTER · RESPONSE LATENCY · SLOWER ▶</text>
-      <text class="axis" transform="rotate(-90 30 220)" x="30" y="220" text-anchor="middle">CAPABILITY ▶</text>
-      <text class="tick" x="150" y="428" text-anchor="middle">FASTEST</text>
-      <text class="tick" x="330" y="428" text-anchor="middle">FAST</text>
-      <text class="tick" x="520" y="428" text-anchor="middle">MODERATE</text>
-      <text class="tick" x="660" y="428" text-anchor="middle">SLOWER</text>
+      <line x1="78" y1="32" x2="78" y2="446" stroke="#2A3A5E" stroke-width="1.5"/>
+      <line x1="78" y1="446" x2="846" y2="446" stroke="#2A3A5E" stroke-width="1.5"/>
+      <text class="axis" x="462" y="486" text-anchor="middle">◀ FASTER · RESPONSE LATENCY · DELIBERATE ▶</text>
+      <text class="axis" transform="rotate(-90 30 239)" x="30" y="239" text-anchor="middle">CAPABILITY ▶</text>
+      <text class="tick" x="175" y="466" text-anchor="middle">FASTEST</text>
+      <text class="tick" x="372" y="466" text-anchor="middle">FAST</text>
+      <text class="tick" x="556" y="466" text-anchor="middle">MODERATE</text>
+      <text class="tick" x="742" y="466" text-anchor="middle">DELIBERATE</text>
 
-      <!-- Mythos ghost -->
-      <g class="mythos">
-        <circle cx="660" cy="78" r="34"/>
-        <!-- annotation sits left of the star: centred above it would land on the
-             r=44 halo and run past the right edge of the viewBox -->
-        <text x="606" y="70" text-anchor="end">CLAUDE MYTHOS 5.1 · SAME SPECS ·</text>
-        <text x="606" y="82" text-anchor="end">INVITATION-ONLY (PROJECT GLASSWING)</text>
+      <!-- Mythos 5.2 ghost around Fable 5.2 -->
+      <g class="mythos" data-p="claude">
+        <circle cx="692" cy="82" r="32"/>
+        <text x="646" y="66" text-anchor="end">CLAUDE MYTHOS 5.2</text>
+        <text x="646" y="77" text-anchor="end">LIMITED-ACCESS TWIN</text>
       </g>
 
-      <!-- stars -->
-      <g class="star tw" id="st-haiku" data-m="haiku" role="button" tabindex="0" aria-label="Select Claude Haiku 4.5: fastest model">
-        <circle class="halo" cx="150" cy="340" r="24" fill="#8FD0FF" filter="url(#glowB)"/>
-        <circle class="ring" cx="150" cy="340" r="19" stroke="#8FD0FF"/>
-        <circle class="core" cx="150" cy="340" r="11" fill="#8FD0FF" filter="url(#glowH)"/>
-        <circle cx="150" cy="340" r="11" fill="#8FD0FF"/>
-        <text class="star-label" x="150" y="308" text-anchor="middle">HAIKU 4.5</text>
-        <text class="star-sub" x="150" y="372" text-anchor="middle">$1 / $5</text>
+      <!-- ======= ANTHROPIC CLAUDE (circles) ======= -->
+      <g class="star tw" id="st-haiku" data-m="haiku" data-p="claude" role="button" tabindex="0" aria-label="Select Claude Haiku 5.5: Anthropic speed tier">
+        <circle class="halo" cx="134" cy="334" r="22" fill="#FFD6A5" filter="url(#glowB)"/>
+        <circle class="ring" cx="134" cy="334" r="17" stroke="#FFD6A5"/>
+        <circle class="core" cx="134" cy="334" r="9.5" fill="#FFD6A5" filter="url(#glowH)"/>
+        <circle cx="134" cy="334" r="9.5" fill="#FFD6A5"/>
+        <text class="star-label" x="134" y="309" text-anchor="middle">HAIKU 5.5</text>
+        <text class="star-sub" x="134" y="358" text-anchor="middle">$0.10 / $0.50</text>
       </g>
-      <g class="star tw2" id="st-sonnet" data-m="sonnet" role="button" tabindex="0" aria-label="Select Claude Sonnet 5.5: best speed-to-intelligence blend">
-        <circle class="halo" cx="330" cy="255" r="30" fill="#FFDF8E" filter="url(#glowB)"/>
-        <circle class="ring" cx="330" cy="255" r="24" stroke="#FFDF8E"/>
-        <circle class="core" cx="330" cy="255" r="14" fill="#FFDF8E" filter="url(#glowH)"/>
-        <circle cx="330" cy="255" r="14" fill="#FFDF8E"/>
-        <text class="star-label" x="330" y="216" text-anchor="middle">SONNET 5.5</text>
-        <text class="star-sub" x="330" y="294" text-anchor="middle">$2 / $10</text>
+
+      <g class="star tw2" id="st-sonnet" data-m="sonnet" data-p="claude" role="button" tabindex="0" aria-label="Select Claude Sonnet 5.5: Anthropic speed-to-intelligence blend">
+        <circle class="halo" cx="338" cy="240" r="28" fill="#FFDF8E" filter="url(#glowB)"/>
+        <circle class="ring" cx="338" cy="240" r="22" stroke="#FFDF8E"/>
+        <circle class="core" cx="338" cy="240" r="13.5" fill="#FFDF8E" filter="url(#glowH)"/>
+        <circle cx="338" cy="240" r="13.5" fill="#FFDF8E"/>
+        <text class="star-label" x="338" y="211" text-anchor="middle">SONNET 5.5</text>
+        <text class="star-sub" x="338" y="269" text-anchor="middle">$2 / $10</text>
       </g>
-      <g class="star tw3" id="st-opus" data-m="opus" role="button" tabindex="0" aria-label="Select Claude Opus 5.5: the recommended starting point">
-        <circle class="halo" cx="520" cy="160" r="34" fill="#FFA65C" filter="url(#glowB)"/>
-        <circle class="ring" cx="520" cy="160" r="27" stroke="#FFA65C"/>
-        <circle class="core" cx="520" cy="160" r="16" fill="#FFA65C" filter="url(#glowH)"/>
-        <circle cx="520" cy="160" r="16" fill="#FFA65C"/>
-        <text class="star-label" x="520" y="116" text-anchor="middle">OPUS 5.5</text>
-        <text class="star-sub" x="520" y="201" text-anchor="middle">$4 / $20</text>
+
+      <g class="star tw3" id="st-opus" data-m="opus" data-p="claude" role="button" tabindex="0" aria-label="Select Claude Opus 5.5: Anthropic recommended starting point">
+        <circle class="halo" cx="540" cy="138" r="34" fill="#FFA65C" filter="url(#glowB)"/>
+        <circle class="ring" cx="540" cy="138" r="26" stroke="#FFA65C"/>
+        <circle class="core" cx="540" cy="138" r="16.5" fill="#FFA65C" filter="url(#glowH)"/>
+        <circle cx="540" cy="138" r="16.5" fill="#FFA65C"/>
+        <text class="star-label" x="540" y="104" text-anchor="middle">OPUS 5.5</text>
+        <text class="star-sub" x="540" y="171" text-anchor="middle">$4 / $20</text>
       </g>
-      <g class="star tw4" id="st-fable" data-m="fable" role="button" tabindex="0" aria-label="Select Claude Fable 5.1: the most capable widely released model">
-        <circle class="halo" cx="660" cy="78" r="44" fill="#FF6F61" filter="url(#glowB)"/>
-        <circle class="ring" cx="660" cy="78" r="35" stroke="#FF6F61"/>
-        <circle class="core" cx="660" cy="78" r="22" fill="#FF6F61" filter="url(#glowH)"/>
-        <circle cx="660" cy="78" r="22" fill="#FF6F61"/>
-        <text class="star-label" x="660" y="128" text-anchor="middle">FABLE 5.1</text>
-        <text class="star-sub" x="660" y="141" text-anchor="middle">$10 / $50</text>
+
+      <g class="star tw4" id="st-fable" data-m="fable" data-p="claude" role="button" tabindex="0" aria-label="Select Claude Fable 5.2: Anthropic frontier supergiant">
+        <circle class="halo" cx="692" cy="82" r="42" fill="#FF6F61" filter="url(#glowB)"/>
+        <circle class="ring" cx="692" cy="82" r="33" stroke="#FF6F61"/>
+        <circle class="core" cx="692" cy="82" r="20.5" fill="#FF6F61" filter="url(#glowH)"/>
+        <circle cx="692" cy="82" r="20.5" fill="#FF6F61"/>
+        <text class="star-label" x="692" y="128" text-anchor="middle">FABLE 5.2</text>
+        <text class="star-sub" x="692" y="140" text-anchor="middle">$8 / $40</text>
+      </g>
+
+      <!-- ======= OPENAI GPT-6 (diamonds) ======= -->
+      <g class="star tw2" id="st-luna" data-m="luna" data-p="openai" role="button" tabindex="0" aria-label="Select GPT-6 Luna: OpenAI high-volume efficiency tier">
+        <circle class="halo" cx="244" cy="372" r="22" fill="#A5F3FC" filter="url(#glowB)"/>
+        <circle class="ring" cx="244" cy="372" r="17" stroke="#A5F3FC"/>
+        <polygon class="core" points="244,361 255,372 244,383 233,372" fill="#A5F3FC" filter="url(#glowH)"/>
+        <polygon points="244,361 255,372 244,383 233,372" fill="#A5F3FC"/>
+        <text class="star-label" x="266" y="369" text-anchor="start">GPT-6 LUNA</text>
+        <text class="star-sub" x="266" y="382" text-anchor="start">$0.10 / $0.50</text>
+      </g>
+
+      <g class="star tw3" id="st-terra" data-m="terra" data-p="openai" role="button" tabindex="0" aria-label="Select GPT-6.1 Terra: OpenAI fast visual and computer-use tier">
+        <circle class="halo" cx="320" cy="304" r="26" fill="#5EEAD4" filter="url(#glowB)"/>
+        <circle class="ring" cx="320" cy="304" r="21" stroke="#5EEAD4"/>
+        <polygon class="core" points="320,290 334,304 320,318 306,304" fill="#5EEAD4" filter="url(#glowH)"/>
+        <polygon points="320,290 334,304 320,318 306,304" fill="#5EEAD4"/>
+        <text class="star-label" x="296" y="301" text-anchor="end">GPT-6.1 TERRA</text>
+        <text class="star-sub" x="296" y="314" text-anchor="end">$1 / $5</text>
+      </g>
+
+      <g class="star tw" id="st-sol" data-m="sol" data-p="openai" role="button" tabindex="0" aria-label="Select GPT-6.2 Sol: OpenAI everyday coding and agent workhorse">
+        <circle class="halo" cx="606" cy="220" r="28" fill="#2DD4BF" filter="url(#glowB)"/>
+        <circle class="ring" cx="606" cy="220" r="23" stroke="#2DD4BF"/>
+        <polygon class="core" points="606,204 622,220 606,236 590,220" fill="#2DD4BF" filter="url(#glowH)"/>
+        <polygon points="606,204 622,220 606,236 590,220" fill="#2DD4BF"/>
+        <text class="star-label" x="606" y="254" text-anchor="middle">GPT-6.2 SOL</text>
+        <text class="star-sub" x="606" y="266" text-anchor="middle">$2 / $10</text>
+      </g>
+
+      <g class="star tw4" id="st-astra" data-m="astra" data-p="openai" role="button" tabindex="0" aria-label="Select GPT-6.3 Astra: OpenAI flagship reasoning model">
+        <circle class="halo" cx="792" cy="114" r="42" fill="#34D399" filter="url(#glowB)"/>
+        <circle class="ring" cx="792" cy="114" r="33" stroke="#34D399"/>
+        <polygon class="core" points="792,90 816,114 792,138 768,114" fill="#34D399" filter="url(#glowH)"/>
+        <polygon points="792,90 816,114 792,138 768,114" fill="#34D399"/>
+        <text class="star-label" x="792" y="159" text-anchor="middle">GPT-6.3 ASTRA</text>
+        <text class="star-sub" x="792" y="171" text-anchor="middle">$8 / $40</text>
+      </g>
+
+      <!-- ======= GOOGLE GEMINI (4-point stars) ======= -->
+      <g class="star tw3" id="st-flashlite" data-m="flashlite" data-p="gemini" role="button" tabindex="0" aria-label="Select Gemini 3.5 Flash-Lite: Google fastest low-cost tier">
+        <circle class="halo" cx="150" cy="416" r="22" fill="#DDD6FE" filter="url(#glowB)"/>
+        <circle class="ring" cx="150" cy="416" r="18" stroke="#DDD6FE"/>
+        <path class="core" d="M150,403 L154,412 L163,416 L154,420 L150,429 L146,420 L137,416 L146,412 Z" fill="#DDD6FE" filter="url(#glowH)"/>
+        <path d="M150,403 L154,412 L163,416 L154,420 L150,429 L146,420 L137,416 L146,412 Z" fill="#DDD6FE"/>
+        <text class="star-label" x="174" y="413" text-anchor="start">FLASH-LITE 3.5</text>
+        <text class="star-sub" x="174" y="426" text-anchor="start">$0.30 / $2.50 · free tier</text>
+      </g>
+
+      <g class="star tw" id="st-helium" data-m="helium" data-p="gemini" role="button" tabindex="0" aria-label="Select Gemini Helium: Google fast high-volume workhorse">
+        <circle class="halo" cx="430" cy="278" r="28" fill="#C084FC" filter="url(#glowB)"/>
+        <circle class="ring" cx="430" cy="278" r="22" stroke="#C084FC"/>
+        <path class="core" d="M430,262 L435,273 L446,278 L435,283 L430,294 L425,283 L414,278 L425,273 Z" fill="#C084FC" filter="url(#glowH)"/>
+        <path d="M430,262 L435,273 L446,278 L435,283 L430,294 L425,283 L414,278 L425,273 Z" fill="#C084FC"/>
+        <text class="star-label" x="430" y="312" text-anchor="middle">GEMINI HELIUM</text>
+        <text class="star-sub" x="430" y="324" text-anchor="middle">$1.50 / $7.50 · free tier</text>
+      </g>
+
+      <g class="star tw4" id="st-neon" data-m="neon" data-p="gemini" role="button" tabindex="0" aria-label="Select Gemini 4 Neon: Google fast frontier reasoning model">
+        <circle class="halo" cx="512" cy="204" r="32" fill="#A78BFA" filter="url(#glowB)"/>
+        <circle class="ring" cx="512" cy="204" r="25" stroke="#A78BFA"/>
+        <path class="core" d="M512,185 L518,198 L531,204 L518,210 L512,223 L506,210 L493,204 L506,198 Z" fill="#A78BFA" filter="url(#glowH)"/>
+        <path d="M512,185 L518,198 L531,204 L518,210 L512,223 L506,210 L493,204 L506,198 Z" fill="#A78BFA"/>
+        <text class="star-label" x="486" y="201" text-anchor="end">GEMINI 4 NEON</text>
+        <text class="star-sub" x="486" y="214" text-anchor="end">$3 / $15</text>
+      </g>
+
+      <g class="star tw2" id="st-carbon" data-m="carbon" data-p="gemini" role="button" tabindex="0" aria-label="Select Gemini 4 Carbon: Google strongest reasoning model">
+        <circle class="halo" cx="712" cy="180" r="34" fill="#7C8CFF" filter="url(#glowB)"/>
+        <circle class="ring" cx="712" cy="180" r="27" stroke="#7C8CFF"/>
+        <path class="core" d="M712,159 L719,173 L733,180 L719,187 L712,201 L705,187 L691,180 L705,173 Z" fill="#7C8CFF" filter="url(#glowH)"/>
+        <path d="M712,159 L719,173 L733,180 L719,187 L712,201 L705,187 L691,180 L705,173 Z" fill="#7C8CFF"/>
+        <text class="star-label" x="712" y="220" text-anchor="middle">GEMINI 4 CARBON</text>
+        <text class="star-sub" x="712" y="232" text-anchor="middle">$4 / $20</text>
       </g>
 
       <!-- legend -->
       <g>
-        <text class="tick" x="86" y="52">POINT SIZE ∝ PRICE PER MTOK</text>
-        <text class="tick" x="86" y="66">DASHED RING = INVITATION-ONLY TWIN</text>
+        <text class="tick" x="94" y="54">POINT SIZE ∝ LIST PRICE PER MTOK</text>
+        <text class="tick" x="94" y="68">● CLAUDE   ◆ OPENAI GPT-6   ✦ GOOGLE GEMINI</text>
+        <text class="tick" x="94" y="82">DASHED RING = LIMITED-ACCESS TWIN</text>
       </g>
     </svg>
-    <div class="hr-hint">CLICK OR TAB TO A STAR · THE CARD, CONSOLE &amp; SNIPPET BELOW FOLLOW YOUR SELECTION</div>
+    <div class="hr-hint">CLICK OR TAB TO ANY STAR · FILTER BY PROVIDER ABOVE · THE CARD, CONSOLE &amp; SNIPPET BELOW FOLLOW YOUR SELECTION</div>
   </div>
 </section>
 
@@ -469,8 +639,9 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
   <div class="sec-head">
     <span class="sec-kicker">01 · Object of interest</span>
     <span class="sec-title">Spectral card</span>
-    <span class="sec-note">Pricing &amp; specs from the Claude Platform docs</span>
+    <span class="sec-note">Specs verified against official Anthropic, OpenAI, and Google docs</span>
   </div>
+  <div class="mstrip" id="mstrip"><!-- injected --></div>
   <div class="mcard" id="mcard"><!-- injected --></div>
 </section>
 
@@ -479,9 +650,18 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
   <div class="sec-head">
     <span class="sec-kicker">02 · Spectrograph</span>
     <span class="sec-title">Feed in a task, read out a model</span>
-    <span class="sec-note">Answer all three; the verdict updates live</span>
+    <span class="sec-note">Pick a provider scope (or leave open) and answer all three</span>
   </div>
   <div class="helper">
+    <div class="q">
+      <div class="q-label">Scope · <em>Which provider can you call?</em></div>
+      <div class="opts" data-q="q0">
+        <button class="opt on" data-v="any">Any provider</button>
+        <button class="opt" data-v="claude">Anthropic · Claude</button>
+        <button class="opt" data-v="openai">OpenAI · GPT-6</button>
+        <button class="opt" data-v="gemini">Google · Gemini</button>
+      </div>
+    </div>
     <div class="q">
       <div class="q-label">Q1 · <em>How hard is the task, honestly?</em></div>
       <div class="opts" data-q="q1">
@@ -500,12 +680,13 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
       </div>
     </div>
     <div class="q">
-      <div class="q-label">Q3 · <em>Any scale factors?</em></div>
+      <div class="q-label">Q3 · <em>Any scale or modality factors?</em></div>
       <div class="opts" data-q="q3">
         <button class="opt" data-v="none">None</button>
-        <button class="opt" data-v="ctx">Huge context (&gt;200k tokens)</button>
+        <button class="opt" data-v="ctx">Huge context (&gt;272k tokens)</button>
         <button class="opt" data-v="batch">High-volume batch</button>
         <button class="opt" data-v="auto">Runs unattended for hours</button>
+        <button class="opt" data-v="media">Video, audio, or computer use</button>
       </div>
     </div>
     <div class="verdict" id="verdict" aria-live="polite"><!-- injected --></div>
@@ -516,13 +697,14 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
 <section id="effort-sec">
   <div class="sec-head">
     <span class="sec-kicker">03 · Throttle</span>
-    <span class="sec-title">The effort parameter</span>
-    <span class="sec-note">One dial, five stops; it shapes <b style="color:var(--mut)">every</b> token, thinking and tool calls included</span>
+    <span class="sec-title">The reasoning dial</span>
+    <span class="sec-note">Three APIs, one concept: <b style="color:var(--mut)">output_config.effort</b>, <b style="color:var(--mut)">reasoning.effort</b>, and <b style="color:var(--mut)">thinking_level</b></span>
   </div>
   <div class="console">
     <div class="console-main">
       <div class="throttle">
-        <div class="rail" id="rail" role="radiogroup" aria-label="Effort level">
+        <div class="rail" id="rail" role="radiogroup" aria-label="Reasoning effort level">
+          <button class="stop" data-e="minimal" role="radio" aria-checked="false">min/none</button>
           <button class="stop" data-e="low" role="radio" aria-checked="false">low</button>
           <button class="stop" data-e="medium" role="radio" aria-checked="false">med</button>
           <button class="stop on" data-e="high" role="radio" aria-checked="true">high</button>
@@ -535,7 +717,7 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
           <div class="e-row"><span class="k">Typical use</span><span class="v" id="eUse"></span></div>
           <div class="e-row"><span class="k">Token spend</span><span class="v"><span class="spendbar" id="eSpend"></span></span></div>
           <div class="e-row"><span class="k">Tool behavior</span><span class="v" id="eTool"></span></div>
-          <div class="e-row"><span class="k">Available on</span><span class="v support" id="eSup"></span></div>
+          <div class="e-row"><span class="k">Supported on</span><span class="v support" id="eSup"></span></div>
         </div>
       </div>
       <div class="corona-box" aria-hidden="true">
@@ -550,35 +732,24 @@ footer .srcs{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-family:var
       </div>
     </div>
     <div class="console-guides">
-      <div class="g-tabs" id="gTabs">
-        <button class="g-tab" data-m="fable">Fable 5.1</button>
-        <button class="g-tab on" data-m="opus">Opus 5.5</button>
-        <button class="g-tab" data-m="sonnet">Sonnet 5.5</button>
-        <button class="g-tab" data-m="haiku">Haiku 4.5</button>
-      </div>
+      <div class="g-groups" id="gTabs"><!-- injected --></div>
       <p class="g-body" id="gBody"></p>
       <div class="codebox" id="codebox">
         <button class="copybtn" id="copyBtn">copy</button>
-<pre><span class="c1"># ● on the rail marks the selected model's default</span>
-response = client.messages.create(
-    model=<span class="c2" id="cModel">"claude-opus-5"</span>,
-    max_tokens=<span class="c3">4096</span>,
-    messages=[{<span class="c2">"role"</span>: <span class="c2">"user"</span>, <span class="c2">"content"</span>: prompt}],
-    output_config={<span class="c2">"effort"</span>: <span class="eff" id="cEffort">"high"</span>},  <span class="c1"># the whole trick</span>
-)</pre>
+<pre id="codePre"></pre>
       </div>
     </div>
     <div class="gotchas">
-      <h4>Gotchas worth memorizing</h4>
+      <h4>Gotchas worth memorizing across all three providers</h4>
       <ul>
-        <li><b>The default is per model now:</b> high on Fable 5.1 and Sonnet 5.5, <b>medium on Opus 5.5</b>. Omitting the parameter runs Opus 5.5 one notch lower than Opus 5 did.</li>
-        <li><b>Change effort mid-conversation with a per-message <span style="font-family:var(--mono);font-size:12px">output_config</span></b> (beta header <span style="font-family:var(--mono);font-size:12px">mid-conversation-output-config-2026-07-01</span>); it keeps the prompt cache. Changing the top-level value between requests still restarts it.</li>
-        <li><b>It's a behavioral signal, not a hard budget:</b> at low effort, Claude still thinks on genuinely hard problems, just less.</li>
-        <li><b>Lower effort means fewer, terser tool calls:</b> operations get combined and preambles vanish.</li>
-        <li><b>Thinking is always on for Opus 5.5 and Fable 5.1</b>; <span style="font-family:var(--mono);font-size:12px">thinking: disabled</span> returns a 400. Sonnet 5.5's floor is <span style="font-family:var(--mono);font-size:12px">between_tools</span>, and that one is only legal at low, medium, and high.</li>
-        <li><b>Sonnet 5.5's levels are recalibrated</b>: a level does not buy the same thinking it did on Sonnet 5. Re-run the effort sweep instead of carrying settings over.</li>
-        <li><b>Set max_tokens generously at high and above</b>: it caps thinking plus reply combined. For agentic coding on Sonnet 5.5 the docs say 128k and stream.</li>
-        <li><b>Where you set it:</b> the API (<span style="font-family:var(--mono);font-size:12px">output_config</span>) and Claude Code. In claude.ai it mostly stays behind the curtain.</li>
+        <li><b>Thinking tokens bill as output tokens everywhere</b> and count toward your output cap (<code>max_tokens</code> / <code>max_output_tokens</code>). Set output caps generously at <code>high</code> and above so reasoning does not truncate the reply.</li>
+        <li><b>Defaults differ by model, not just by provider:</b> <code>medium</code> on Claude Opus 5.5, Haiku 5.5, all four OpenAI GPT-6 models, and Gemini 4 Carbon; <code>high</code> on Claude Fable 5.2, Sonnet 5.5, Gemini 4 Neon, and Gemini Helium; <code>minimal</code> on Gemini 3.5 Flash-Lite.</li>
+        <li><b>Watch the long-context pricing cliffs:</b> OpenAI GPT-6 doubles input and cache rates (and raises output 1.5x) above 272k input tokens for the whole request; Claude Haiku 5.5 jumps 5x above 100k tokens. Claude Sonnet/Opus/Fable and Gemini 4 stay flat to 1M.</li>
+        <li><b>Always-on thinking floors cause HTTP 400s:</b> Claude Fable 5.2 and Opus 5.5 reject <code>thinking: disabled</code>; Sonnet 5.5 floors at <code>between_tools</code> (up to <code>high</code>); GPT-6.3 Astra and GPT-6.2 Sol reject <code>effort: none</code>; Gemini Carbon and Neon floor at <code>low</code>.</li>
+        <li><b>Prompt caching mechanics diverge:</b> Anthropic and OpenAI bill cache writes (1.25x for 5m/30m); Gemini 4 uses implicit caching only (&gt;=4,096 tokens, 95% read discount, with 1.25x write billing starting 2027-01-12 for a 5m TTL).</li>
+        <li><b>Use the right OpenAI endpoint:</b> GPT-6 tools and <code>max</code> reasoning effort belong on the Responses API. Chat Completions rejects <code>max</code> on Astra and restricts function calling on Luna to <code>none</code>.</li>
+        <li><b>Mid-conversation effort shifts:</b> Claude supports per-message <code>output_config</code> to raise or lower effort without busting the prompt cache; flipping the top-level value still restarts it.</li>
+        <li><b>Tokenizer and output quirks:</b> Claude 4.7+ models yield roughly 30% more tokens for the same text; Gemini 4's 1M window is unified across input, thinking, and output combined (64k sync default, up to 1M via long decode).</li>
       </ul>
     </div>
   </div>
@@ -588,24 +759,30 @@ response = client.messages.create(
 <section id="tasks-sec">
   <div class="sec-head">
     <span class="sec-kicker">04 · Observing proposals</span>
-    <span class="sec-title">Thirty tasks from your actual week</span>
-    <span class="sec-note">Recommendations are this guide's judgment, applying the official guidance</span>
+    <span class="sec-title">Thirty-six tasks from an actual week</span>
+    <span class="sec-note">Editorial picks applying all three providers' official guidance; click a card to inspect</span>
   </div>
   <div class="toolbar">
-    <input class="search" id="tSearch" type="search" placeholder="Search tasks: try 'fluxpype', 'proposal', 'batch'…" aria-label="Search tasks">
+    <input class="search" id="tSearch" type="search" placeholder="Search tasks or models: try 'fluxpype', 'video', 'computer use', 'Astra', 'Helium'..." aria-label="Search tasks">
     <span class="tcount" id="tCount"></span>
   </div>
+  <div class="chips" id="tProvChips" style="margin-bottom:10px">
+    <button class="chip on" data-p="all">All providers</button>
+    <button class="chip" data-p="claude">● Claude</button>
+    <button class="chip" data-p="openai">◆ OpenAI</button>
+    <button class="chip" data-p="gemini">✦ Gemini</button>
+  </div>
   <div class="chips" id="tChips" style="margin-bottom:18px">
-    <button class="chip on" data-c="all">All</button>
+    <button class="chip on" data-c="all">All categories</button>
     <button class="chip" data-c="ops">Quick ops</button>
     <button class="chip" data-c="code">Code &amp; pipelines</button>
     <button class="chip" data-c="sci">Science &amp; analysis</button>
     <button class="chip" data-c="write">Writing &amp; proposals</button>
-    <button class="chip" data-c="web">Web &amp; outreach</button>
+    <button class="chip" data-c="web">Web, media &amp; outreach</button>
     <button class="chip" data-c="agent">Agents &amp; batch</button>
   </div>
   <div class="tasks" id="tGrid"></div>
-  <div class="empty" id="tEmpty">Nothing matches; clear the search or switch category.</div>
+  <div class="empty" id="tEmpty">Nothing matches; clear the search or switch provider/category.</div>
 </section>
 
 <!-- ============ COMPARISON TABLE ============ -->
@@ -613,7 +790,13 @@ response = client.messages.create(
   <div class="sec-head">
     <span class="sec-kicker">05 · The catalog</span>
     <span class="sec-title">Side by side</span>
-    <span class="sec-note">Click a column header to sort</span>
+    <span class="sec-note">Click a column header to sort, or click a model name to inspect it</span>
+  </div>
+  <div class="pbar" id="tblFilter" role="group" aria-label="Filter catalog by provider">
+    <button class="pbtn on" data-p="all">All (12)</button>
+    <button class="pbtn" data-p="claude"><span class="gl" style="color:var(--p-claude)">●</span> Claude (4)</button>
+    <button class="pbtn" data-p="openai"><span class="gl" style="color:var(--p-openai)">◆</span> OpenAI (4)</button>
+    <button class="pbtn" data-p="gemini"><span class="gl" style="color:var(--p-gemini)">✦</span> Gemini (4)</button>
   </div>
   <div class="tbl-frame">
     <table id="cmp">
@@ -626,15 +809,15 @@ response = client.messages.create(
         <th data-k="maxo">Max output <span class="arr">↕</span></th>
         <th data-k="lat">Latency <span class="arr">↕</span></th>
         <th data-k="cut">Knowledge cutoff <span class="arr">↕</span></th>
-        <th data-k="def">Default effort</th>
+        <th data-k="def">Default dial</th>
         <th data-k="think">Thinking</th>
-        <th data-k="eff">Effort levels</th>
+        <th data-k="eff">Dial stops</th>
       </tr></thead>
       <tbody id="cmpBody"></tbody>
     </table>
   </div>
-  <p class="tbl-note">Cache hit = price per MTok read back from the prompt cache (0.025× input on Fable 5.1, 0.05× on Opus 5.5, 0.1× elsewhere). Batch API discounts stack on top. Claude 4.7+ models use a tokenizer that yields roughly 30% more tokens for the same text.</p>
-  <p class="tbl-note">Still callable, previous generation (Claude API, tentative retirement not sooner than): Fable 5 $10/$50 (2027-06-09) · Opus 5 $5/$25 (2027-07-24) · Sonnet 5 $2/$10 (2027-06-30) · Opus 4.8 / 4.7 / 4.6 $5/$25 · Sonnet 4.6 $3/$15. Haiku 4.5 itself is the oldest current model: not sooner than 2026-10-15.</p>
+  <p class="tbl-note">Short-context list prices shown. Tiered cliffs: Claude Haiku 5.5 shifts to $0.50 / $2.50 / $0.05 above 100k prompt tokens; all four OpenAI GPT-6 models shift to 2x input/cache and 1.5x output above 272k input tokens (whole request). Batch APIs halve list prices on all three providers; OpenAI also offers Flex (50% off) and background windows (30% off for 2h, 40% off for 8h).</p>
+  <p class="tbl-note">Notable siblings &amp; previous gen still callable: Claude Mythos 5.2 ($8/$40, limited access) · Fable 5.1 ($10/$50) · Haiku 4.5 ($1/$5, 200k) · GPT-6.2 Astra ($8/$40) · GPT-6.1 Sol ($2/$10) · GPT-5.6 Sol ($5/$30) · Gemini 4 Hydrogen ($1.50/$7.50, succeeded by Helium) · Gemini 3.8 Flash ($0.75 intro through 2026-12-31, then $1.50) · Gemini 4 Argon (deprecated 2026-12-15, routes to Carbon).</p>
 </section>
 
 <!-- ============ COST ESTIMATOR ============ -->
@@ -642,14 +825,22 @@ response = client.messages.create(
   <div class="sec-head">
     <span class="sec-kicker">06 · Photometry</span>
     <span class="sec-title">What will it cost?</span>
-    <span class="sec-note">Per request, list prices; Batch API would halve it</span>
+    <span class="sec-note">Includes Haiku 5.5 (&gt;100k) and GPT-6 (&gt;272k) long-context cliffs automatically</span>
+  </div>
+  <div class="calc-controls" id="calcControls">
+    <button class="chip on" data-p="all">All providers</button>
+    <button class="chip" data-p="claude">● Claude</button>
+    <button class="chip" data-p="openai">◆ OpenAI</button>
+    <button class="chip" data-p="gemini">✦ Gemini</button>
+    <button class="chip" id="calcSort" style="margin-left:auto">Sort: cheapest first</button>
   </div>
   <div class="calc">
     <div class="calc-in">
       <label>Input tokens (k)<input id="cIn" type="number" min="0" step="1" value="40"></label>
       <label>of which cached (%)<input id="cHit" type="number" min="0" max="100" step="5" value="0"></label>
-      <label>Output tokens (k)<input id="cOut" type="number" min="0" step="1" value="8"></label>
+      <label>Output + thinking tokens (k)<input id="cOut" type="number" min="0" step="1" value="8"></label>
       <label>Requests<input id="cN" type="number" min="1" step="1" value="1"></label>
+      <label class="calc-chk"><input id="cBatch" type="checkbox"> Batch API (50% off)</label>
     </div>
     <div class="calc-out" id="calcOut"></div>
   </div>
@@ -657,128 +848,348 @@ response = client.messages.create(
 
 <!-- ============ FOOTER ============ -->
 <footer>
-  <p>Built for Gilly, 2026-08-02; lineup refreshed 2026-10-01 (Fable 5.1, Opus 5.5, Sonnet 5.5). Specs, pricing, and effort guidance pulled from the Claude Platform documentation on that date; the task-by-task recommendations are editorial judgment layered on top. Model lineups drift: when this feels stale, re-verify against the sources.</p>
+  <p>Built for Gilly, 2026-08-02; expanded across Anthropic Claude, OpenAI GPT-6, and Google Gemini on 2026-12-19. Specs, pricing, and reasoning-effort rules were pulled from each provider's official documentation on that date; the H-R positions and task-by-task picks are editorial judgment layered on top. Lineups drift fast: re-verify against the primary docs when this starts to feel dated.</p>
   <div class="srcs">
-    <a href="https://platform.claude.com/docs/en/about-claude/models/overview">docs · models overview</a>
-    <a href="https://platform.claude.com/docs/en/build-with-claude/effort">docs · effort</a>
-    <a href="https://platform.claude.com/docs/en/about-claude/pricing">docs · pricing</a>
-    <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">docs · deprecations</a>
+    <div class="src-col">
+      <span>Anthropic · Claude</span>
+      <a href="https://platform.claude.com/docs/en/models/overview">docs · models overview</a>
+      <a href="https://platform.claude.com/docs/en/build-with-claude/effort">docs · effort</a>
+      <a href="https://platform.claude.com/docs/en/about-claude/pricing">docs · pricing</a>
+    </div>
+    <div class="src-col">
+      <span>OpenAI · GPT-6</span>
+      <a href="https://developers.openai.com/api/docs/models">docs · models</a>
+      <a href="https://developers.openai.com/api/docs/guides/reasoning">docs · reasoning</a>
+      <a href="https://developers.openai.com/api/docs/pricing">docs · pricing</a>
+    </div>
+    <div class="src-col">
+      <span>Google · Gemini</span>
+      <a href="https://ai.google.dev/gemini-api/docs/choosing-a-model">docs · choosing a model</a>
+      <a href="https://ai.google.dev/gemini-api/docs/thinking">docs · thinking</a>
+      <a href="https://ai.google.dev/gemini-api/docs/pricing">docs · pricing</a>
+    </div>
   </div>
 </footer>
 
-</div><!-- /wrap -->
+</main><!-- /wrap -->
 
 <script>
 /* ==================== DATA ==================== */
+const PROVIDERS = {
+  claude: { name:"Anthropic", short:"Claude", glyph:"●", color:"#FFA65C", param:"output_config.effort" },
+  openai: { name:"OpenAI",    short:"OpenAI", glyph:"◆", color:"#2DD4BF", param:"reasoning.effort" },
+  gemini: { name:"Google",    short:"Gemini", glyph:"✦", color:"#A78BFA", param:"thinking_level" }
+};
+
+const MODEL_ORDER = [
+  "fable","opus","sonnet","haiku",
+  "astra","sol","terra","luna",
+  "carbon","neon","helium","flashlite"
+];
+
 const MODELS = {
+  /* ---------- ANTHROPIC CLAUDE ---------- */
   haiku:{
-    name:"Claude Haiku 4.5", cls:"B-class dwarf · speed tier", color:"var(--haiku)", hex:"#8FD0FF",
-    tag:"The fastest model, with near-frontier intelligence.",
-    id:"claude-haiku-4-5-20251001", pin:"$1", pout:"$5", pcache:"$0.10", ctx:"200k tokens", maxo:"64k tokens",
-    lat:"Fastest", cut:"Feb 2025", think:"Extended thinking (opt-in)", eff:"not supported", def:null,
-    badges:["Cheapest per token","Latency king","No effort param","Oldest in the lineup"],
-    go:["High-volume or batch classification jobs","Subagent workers inside larger pipelines","Instant lookups, triage, and throwaway drafts","Latency-critical interactive tools"],
-    no:["Contexts beyond 200k tokens","Frontier multi-step reasoning","Anything leaning on post-Feb-2025 knowledge without web search"],
-    effNote:"Haiku 4.5 sits outside the effort system entirely. To control its reasoning depth, enable extended thinking and set a thinking token budget (budget_tokens) instead. For everything else in the lineup, effort is the dial. Its tentative retirement floor is the earliest of the four (not sooner than 2026-10-15), so do not build anything new that assumes it stays."
+    p:"claude", short:"Haiku 5.5", name:"Claude Haiku 5.5",
+    cls:"Anthropic · B-class dwarf · speed tier", hex:"#FFD6A5",
+    tag:"High-volume, latency-sensitive classification, extraction, routing, and fast subagents.",
+    id:"claude-haiku-5-5",
+    pin:"$0.10*", pout:"$0.50*", pcache:"$0.01*",
+    ctx:"1M tokens", maxo:"128k tokens", lat:"Fastest", cut:"Jun 2026",
+    think:"Adaptive (disable <=high)", eff:"low · med · high · xhigh · max", def:"medium",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["$0.10 / $0.50 (<=100k)","1M context","Adaptive thinking","5x tier >100k tokens"],
+    go:["High-volume classification, routing, and extraction","Fast subagent workers inside larger pipelines","Instant lookups, triage, and throwaway drafts","Cheap agentic coding at medium effort on short prompts"],
+    no:["Prompts over 100k tokens (rate jumps to $0.50 / $2.50)","Frontier multi-step reasoning where Sonnet or Opus wins","Long agent runs at low effort (more likely to skip checks)"],
+    effNote:"Supports all five effort levels and defaults to medium. Start at medium for most work, drop to low for high-volume or chat turns, and use high for stricter instruction following. Thinking can be turned off with thinking: disabled at high or below (400 at xhigh/max). Prompts above 100k tokens bill the entire request at $0.50 / $2.50."
   },
   sonnet:{
-    name:"Claude Sonnet 5.5", cls:"G-class · the workhorse", color:"var(--sonnet)", hex:"#FFDF8E",
-    tag:"The best combination of speed and intelligence.",
-    id:"claude-sonnet-5-5", pin:"$2", pout:"$10", pcache:"$0.20", ctx:"1M tokens", maxo:"128k tokens",
-    lat:"Fast", cut:"Jun 2026", think:"Adaptive (floor: between_tools)", eff:"low · med · high · xhigh · max", def:"high",
-    badges:["$2 / $10 is now the list price","1M context","Jun 2026 knowledge"],
-    go:["Fast iteration loops on code and canvas toys","Interactive data exploration and quick-look plots","Precision editing under deadline","Chat and latency-sensitive tools at medium or low effort"],
-    no:["The very hardest multi-step problems (step up to Opus)","Unattended long-horizon runs","Frontier-stakes critique"],
-    effNote:"Defaults to high on the API. The levels are recalibrated relative to Sonnet 5, so re-run your effort sweep. Documented ladder: high for most work; medium for well-specified agentic coding, moving to high as tasks get harder or longer; medium or low for chat; xhigh or max only where evals show a gain. For agentic coding set max_tokens to 128k and stream. To skip up-front thinking send thinking: between_tools (legal at low, medium, high only)."
+    p:"claude", short:"Sonnet 5.5", name:"Claude Sonnet 5.5",
+    cls:"Anthropic · G-class · the workhorse", hex:"#FFDF8E",
+    tag:"The best combination of speed and intelligence in the Claude lineup.",
+    id:"claude-sonnet-5-5",
+    pin:"$2", pout:"$10", pcache:"$0.10",
+    ctx:"1M tokens", maxo:"128k tokens", lat:"Fast", cut:"Jun 2026",
+    think:"Adaptive (floor: between_tools)", eff:"low · med · high · xhigh · max", def:"high",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["$2 / $10 flat to 1M","5% cache reads","1M context","Jun 2026 knowledge"],
+    go:["Fast iteration loops on code and interactive tools","Well-specified agentic coding at medium effort","Interactive data exploration and quick-look plots","Precision editing under deadline"],
+    no:["The very hardest multi-step problems (step up to Opus)","Unattended hours-long autonomous runs","Frontier-stakes critique"],
+    effNote:"Defaults to high on the API. Levels were recalibrated relative to Sonnet 5, so run a fresh sweep. Documented ladder: high for most work; medium for well-specified agentic coding, moving to high as tasks get harder; medium or low for chat; xhigh or max only where evals show a gain. Floor is thinking: between_tools (legal at low, medium, high only)."
   },
   opus:{
-    name:"Claude Opus 5.5", cls:"K-class giant · the default", color:"var(--opus)", hex:"#FFA65C",
-    tag:"For long-running agentic coding and knowledge work; the docs' recommended starting point.",
-    id:"claude-opus-5-5", pin:"$4", pout:"$20", pcache:"$0.20", ctx:"1M tokens", maxo:"128k tokens",
-    lat:"Moderate", cut:"Jun 2026", think:"Adaptive (always on)", eff:"low · med · high · xhigh · max", def:"medium",
-    badges:["Docs: start here","Cheaper than Opus 5 ($4 / $20)","Default effort is medium","Fast mode: $8 / $40"],
-    go:["Serious agentic coding and multi-file refactors","Long documents and whole-paper stacks via 1M context","Prompt-cache-heavy sessions (5% cache reads)","Your everyday driver for real work"],
-    no:["High-volume cheap calls (that's Haiku)","Sub-second latency needs","Casual questions where Sonnet is plenty"],
-    effNote:"Defaults to medium, one notch below Opus 5, so an omitted effort now runs lighter than it used to. Adaptive thinking is always on and cannot be disabled, which makes effort the one control over reasoning depth and cost. Run an effort sweep on your own evals rather than carrying Opus 5 settings over, set a large max_tokens at the higher levels, and use per-message effort changes to keep the cache warm. Fast mode (research preview) doubles the price for faster output."
+    p:"claude", short:"Opus 5.5", name:"Claude Opus 5.5",
+    cls:"Anthropic · K-class giant · the default", hex:"#FFA65C",
+    tag:"Long-running agentic coding and knowledge work; Anthropic's recommended starting point.",
+    id:"claude-opus-5-5",
+    pin:"$4", pout:"$20", pcache:"$0.20",
+    ctx:"1M tokens", maxo:"128k tokens", lat:"Moderate", cut:"Jun 2026",
+    think:"Adaptive (always on)", eff:"low · med · high · xhigh · max", def:"medium",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["Anthropic: start here","Default effort: medium","5% cache reads","Flat to 1M"],
+    go:["Serious agentic coding and multi-file refactors","Long documents and whole-paper stacks via 1M context","Prompt-cache-heavy coding sessions ($0.20/MTok reads)","Your everyday driver for deep work"],
+    no:["High-volume cheap calls (use Haiku 5.5 or Luna)","Sub-second interactive triage","Native audio or video understanding (use Gemini)"],
+    effNote:"Defaults to medium, one notch below older Opus generations. Adaptive thinking is always on and cannot be disabled (400 error), making effort the one control for depth and cost. Use per-message output_config to raise effort for tough turns without busting the prompt cache, and set a large max_tokens at xhigh or max."
   },
   fable:{
-    name:"Claude Fable 5.1", cls:"M-class supergiant · Mythos tier", color:"var(--fable)", hex:"#FF6F61",
-    tag:"For demanding reasoning and long-horizon agentic work; the most capable widely released model.",
-    id:"claude-fable-5-1", pin:"$10", pout:"$50", pcache:"$0.25", ctx:"1M tokens", maxo:"128k tokens",
-    lat:"Slower", cut:"Jun 2026", think:"Adaptive (always on)", eff:"low · med · high · xhigh · max", def:"high",
-    badges:["Most capable available","Thinking always on","2.5% cache reads","Twin: Mythos 5.1 (invite-only)"],
-    go:["The hardest scientific and conceptual reasoning","Autonomous agents running 30+ minutes","Frontier-stakes critique, review, and writing","Problems where a wrong answer is expensive"],
-    no:["Interactive quick loops: the latency will grate","Cost-sensitive volume work","Tasks Opus 5.5 handles at 40% of the price"],
-    effNote:"Start at high, the default. Step up to xhigh or max for the most capability-sensitive agentic and coding work; step down to medium or low for routine or latency-sensitive work once evals show quality holds. At high and above set a large max_tokens (it caps thinking plus reply). Prefer per-message effort changes over flipping the top-level value: the latter restarts the cache and steers less reliably, because earlier replies were written at the old level. Same guidance applies to Mythos 5.1."
+    p:"claude", short:"Fable 5.2", name:"Claude Fable 5.2",
+    cls:"Anthropic · M-class supergiant · Mythos tier", hex:"#FF6F61",
+    tag:"Demanding reasoning, complex research, and long-horizon agentic work; Anthropic's strongest widely released model.",
+    id:"claude-fable-5-2",
+    pin:"$8", pout:"$40", pcache:"$0.20",
+    ctx:"1M tokens", maxo:"128k tokens", lat:"Deliberate", cut:"Jun 2026",
+    think:"Adaptive (always on)", eff:"low · med · high · xhigh · max", def:"high",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["Anthropic frontier","2.5% cache reads","Thinking always on","Twin: Mythos 5.2"],
+    go:["The hardest scientific and conceptual reasoning","Autonomous agents running 30+ minutes","Frontier-stakes critique, review, and rebuttals","Problems where a wrong answer is expensive"],
+    no:["Interactive quick loops where latency grates","Cost-sensitive volume work","Tasks Opus 5.5 handles at half the token price"],
+    effNote:"Defaults to high; Anthropic notes most of the capability gain is already present at high. Step up to xhigh for the hardest long-running agentic work where evals confirm a win, and reserve max for ceiling checks where time and tokens do not matter. Supports per-message effort shifts to keep the 2.5% cache warm. Same guidance applies to Mythos 5.2."
+  },
+
+  /* ---------- OPENAI GPT-6 ---------- */
+  luna:{
+    p:"openai", short:"GPT-6 Luna", name:"GPT-6 Luna",
+    cls:"OpenAI · B-class dwarf · lunar speed tier", hex:"#A5F3FC",
+    tag:"OpenAI's most efficient model for focused, high-volume tasks.",
+    id:"gpt-6-luna",
+    pin:"$0.10*", pout:"$0.50*", pcache:"$0.01*",
+    ctx:"1.05M (922k in)", maxo:"128k tokens", lat:"Fastest", cut:"May 2026",
+    think:"Adaptive (supports none)", eff:"none · low · med · high · xhigh · max", def:"medium",
+    levels:{ minimal:"none", low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["$0.10 / $0.50 (<=272k)","Supports effort: none","Batch & Flex 50% off","1.05M window"],
+    go:["High-volume extraction, classification, and formatting","Fast worker subagents and structured-output pipelines","Cost-sensitive batch runs (50% off on Batch/Flex)","Quick queries where reasoning can be set to none"],
+    no:["Prompts over 272k tokens (long-context rates double input)","Heavy multi-file architectural reasoning","Function calling on Chat Completions with reasoning on (use Responses API)"],
+    effNote:"Supports none, low, medium (default), high, xhigh, and max via reasoning.effort on the Responses API. Use Responses for tools and function calling: Chat Completions restricts function calling on Luna to reasoning_effort: none. Above 272k input tokens, input/cache rates double ($0.20/$0.02) and output rises 1.5x ($0.75)."
+  },
+  terra:{
+    p:"openai", short:"GPT-6.1 Terra", name:"GPT-6.1 Terra",
+    cls:"OpenAI · F-class · visual & computer use", hex:"#5EEAD4",
+    tag:"Fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.",
+    id:"gpt-6.1-terra",
+    pin:"$1*", pout:"$5*", pcache:"$0.05*",
+    ctx:"1.05M (922k in)", maxo:"128k tokens", lat:"Fast", cut:"Jun 2026",
+    think:"Adaptive (supports none)", eff:"none · low · med · high · xhigh · max", def:"medium",
+    levels:{ minimal:"none", low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["Computer use specialist","5% cache reads","$1 / $5 (<=272k)","Jun 2026 knowledge"],
+    go:["Acting on desktop or browser screens (computer use)","Reading technical drawings, diagrams, forms, and UI screenshots","Clear, natural prose and quick copy edits","High-frequency visual agent loops at half Sol's price"],
+    no:["Audio or video input (text and image only)","Prompts over 272k tokens without checking the 2x cliff","Deepest multi-hour coding refactors (step up to Sol or Astra)"],
+    effNote:"Supports none, low, medium (default), high, xhigh, and max. Tool calling requires the Responses API. Cached reads are 5% of standard input ($0.05/MTok short context); Batch and Flex halve standard rates, and background completion windows cut 30% (2h) or 40% (8h)."
+  },
+  sol:{
+    p:"openai", short:"GPT-6.2 Sol", name:"GPT-6.2 Sol",
+    cls:"OpenAI · G-class · everyday workhorse", hex:"#2DD4BF",
+    tag:"OpenAI's go-to model for everyday work, from coding to powering agents at scale.",
+    id:"gpt-6.2-sol",
+    pin:"$2*", pout:"$10*", pcache:"$0.10*",
+    ctx:"1.05M (922k in)", maxo:"128k tokens", lat:"Moderate", cut:"Jun 2026",
+    think:"Reasoning (rejects none)", eff:"low · med · high · xhigh · max", def:"medium",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["OpenAI daily driver","5% cache reads","Multi-agent beta","Ultrafast mode 3x"],
+    go:["Everyday Codex coding, debugging, and PR reviews","Multi-agent delegation via Responses API","Price-performance parity with Sonnet 5.5 at $2 / $10","Structured engineering tasks under 272k input tokens"],
+    no:["Requests that need reasoning disabled (none returns 400)","Audio or video inputs (text and image only)","300k+ token prompts where flat-1M models avoid the 2x cliff"],
+    effNote:"Defaults to medium and rejects reasoning.effort: none (HTTP 400). Supports low, medium, high, xhigh, and max on Responses. Shares the 272k short-context threshold ($4/$15 above 272k), offers 5% cache reads ($0.10/MTok), Batch 50% off, Fast 2x, and Ultrafast 3x (through 2027-02-28)."
+  },
+  astra:{
+    p:"openai", short:"GPT-6.3 Astra", name:"GPT-6.3 Astra",
+    cls:"OpenAI · M-class supergiant · stellar flagship", hex:"#34D399",
+    tag:"OpenAI's flagship reasoning model for complex coding, visual design, and research.",
+    id:"gpt-6.3-astra",
+    pin:"$8*", pout:"$40*", pcache:"$0.40*",
+    ctx:"1.05M (922k in)", maxo:"128k tokens", lat:"Deliberate", cut:"May 2026",
+    think:"Reasoning + persistent mode", eff:"low · med · high · xhigh · max", def:"medium",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:"max" },
+    badges:["OpenAI flagship","Text + image + audio","Persistent reasoning","Video tool supported"],
+    go:["Hardest multi-file coding, debugging, and architecture","Persistent multi-tool research sessions that self-check","Cross-checking Claude Fable on high-stakes science or reviews","Direct audio understanding and video_read tool workflows"],
+    no:["Routine coding that GPT-6.2 Sol handles at 25% of the cost","Contexts past 272k unless needed ($16 / $60 long-context rate)","Quick interactive lookups where latency hurts"],
+    effNote:"Defaults to medium; supports low, medium, high, xhigh, and max on the Responses API (Chat Completions may reject max with 400, so use Responses). Omit reasoning.effort when using persistent reasoning mode. Fast mode doubles list prices; Batch halves them; background windows discount 30% (2h) or 40% (8h)."
+  },
+
+  /* ---------- GOOGLE GEMINI ---------- */
+  flashlite:{
+    p:"gemini", short:"Flash-Lite 3.5", name:"Gemini 3.5 Flash-Lite",
+    cls:"Google · A-class dwarf · ultra-fast multimodal", hex:"#DDD6FE",
+    tag:"Low-latency, cost-effective multimodal model for high-volume extraction, translation, and routing.",
+    id:"gemini-3.5-flash-lite",
+    pin:"$0.30", pout:"$2.50", pcache:"$0.03",
+    ctx:"1M input", maxo:"64k tokens", lat:"Fastest", cut:"Jul 2026",
+    think:"Configurable (thinking_level)", eff:"minimal · low · med · high", def:"minimal",
+    levels:{ minimal:"minimal", low:"low", medium:"medium", high:"high", xhigh:null, max:null },
+    badges:["Free API tier available","Text/image/audio/video/PDF","Default: minimal","Flat to 1M"],
+    go:["High-volume multimodal extraction (PDFs, images, audio, video)","Fastest Gemini response times and lowest cost per token","Prototyping and personal scripts on the free API tier","Simple translation, alt text, and structured parsing"],
+    no:["Deep mathematical or multi-file coding work","Long-decode generation past 64k output tokens","Complex autonomous agents (step up to Helium or Neon)"],
+    effNote:"Defaults to minimal (near-off thinking, lowest latency) and supports minimal, low, medium, and high via thinking_level. Unlike Gemini 4 models, Flash-Lite uses a separate 1M input / 64k output split and supports explicit context caching ($0.03/MTok read plus $1/MTok-hr storage)."
+  },
+  helium:{
+    p:"gemini", short:"Gemini Helium", name:"Gemini Helium",
+    cls:"Google · F-class · fast nucleosynthesis workhorse", hex:"#C084FC",
+    tag:"Speed and efficiency for high-volume workloads, parallel subagents, video pipelines, and everyday tasks.",
+    id:"gemini-helium",
+    pin:"$1.50", pout:"$7.50", pcache:"$0.075",
+    ctx:"1M unified", maxo:"64k / 1M long", lat:"Fast", cut:"Dec 2026",
+    think:"Configurable (thinking_level)", eff:"minimal · low · med · high · xhigh", def:"high",
+    levels:{ minimal:"minimal", low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:null },
+    badges:["Free & Paid tiers","Dec 2026 knowledge","Auto video default","5 thinking levels"],
+    go:["Parallel worker subagents and high-volume everyday coding","Multimodal document, audio, and video analysis (auto video)","Fresh knowledge needs (Dec 2026 cutoff + Search grounding)","Budget-friendly 1M unified context with 5% implicit cache"],
+    no:["The very hardest theoretical or architectural reasoning (step up to Neon or Carbon)","Workloads requiring explicit cache handles (implicit caching only)","Using xhigh on simple extraction (can overthink and burn output tokens)"],
+    effNote:"Succeeds Gemini 4 Hydrogen and adds minimal thinking for low-latency turns: supports minimal, low, medium, high (default), and xhigh. Shares Gemini 4's unified 1M context window (input + thinking + output) and 95% implicit cache read discount (>=4,096 tokens). Available on both Free and Paid API tiers."
+  },
+  neon:{
+    p:"gemini", short:"Gemini 4 Neon", name:"Gemini 4 Neon",
+    cls:"Google · G/K-class · fast frontier reasoning", hex:"#A78BFA",
+    tag:"Frontier-level intelligence with fast end-to-end completion across software engineering, knowledge work, and science.",
+    id:"gemini-4-neon",
+    pin:"$3", pout:"$15", pcache:"$0.15",
+    ctx:"1M unified", maxo:"64k / 1M long", lat:"Moderate", cut:"Nov 2026",
+    think:"Configurable (thinking_level)", eff:"low · med · high · xhigh", def:"high",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:"xhigh", max:null },
+    badges:["$3 / $15 flat to 1M","Unified 1M in+out","Nov 2026 knowledge","All modalities"],
+    go:["Complex interactive software engineering and science workflows","Multimodal analysis combining code, PDFs, figures, audio, and video","Long-decode generation beyond standard 64k/128k output caps","Faster frontier turns at 25% less than Opus 5.5 or Carbon"],
+    no:["Free-tier experimentation (Paid tier only)","Minimal/no-thinking instant lookups (floors at low)","When Carbon's deeper deliberate reasoning is needed"],
+    effNote:"Defaults to high and supports low, medium, high, and xhigh via thinking_level. Start at high for complex tasks and reserve xhigh for multi-step problems where high falls short. Unified 1M window covers input, thinking, and output (64k sync default, up to 1M with long decode); implicit caching gives 95% off reads."
+  },
+  carbon:{
+    p:"gemini", short:"Gemini 4 Carbon", name:"Gemini 4 Carbon",
+    cls:"Google · O/K-class giant · heavy-element frontier", hex:"#7C8CFF",
+    tag:"Google's strongest reasoning model for complex software engineering, deep math and science, and autonomous agents.",
+    id:"gemini-4-carbon",
+    pin:"$4", pout:"$20", pcache:"$0.20",
+    ctx:"1M unified", maxo:"64k / 1M long", lat:"Deliberate", cut:"Nov 2026",
+    think:"Configurable (thinking_level)", eff:"low · med · high", def:"medium",
+    levels:{ minimal:null, low:"low", medium:"medium", high:"high", xhigh:null, max:null },
+    badges:["Google's strongest","$4 / $20 frontier price","1M long decode","Nov 2026 knowledge"],
+    go:["Deep mathematical, physical, and scientific problem solving","Whole-repo or whole-literature multimodal synthesis (1M unified)","Long-decode outputs past 128k tokens","Frontier-tier reasoning at half the list price of Fable 5.2 / Astra"],
+    no:["Quick interactive loops where deliberate latency slows you down","Free-tier calls (Paid tier only)","Tasks where Neon or Helium already hit your quality bar"],
+    effNote:"Defaults to medium and supports three thinking levels: low, medium, and high (no xhigh or minimal). Paid tier only. Shares the unified 1M-token window, long decode up to 1M tokens, native text/image/audio/video/document inputs, and 95% implicit cache reads ($0.20/MTok). Replaces deprecated Gemini 4 Argon."
   }
 };
 
 const EFFORT = {
-  low:{ d:"Most efficient. Significant token savings with some capability reduction; Claude scopes work tightly to what was asked.",
-        use:"Subagents, classification, quick lookups, high-volume traffic where speed and cost dominate.",
-        spend:1, tool:"Combines operations, fewer calls, no preamble, terse confirmations.",
-        sup:{fable:1,opus:1,sonnet:1,haiku:0}, cap:"Solar analogue: quiet sun"},
-  medium:{ d:"The balanced middle: solid performance with moderate token savings. The default on Opus 5.5, and the docs' starting point for well-specified agentic coding on Sonnet 5.5.",
-        use:"Everyday agentic work balancing speed, cost, and quality; the sensible cost step-down.",
-        spend:2, tool:"Leaner call patterns; explanations trimmed but present.",
-        sup:{fable:1,opus:1,sonnet:1,haiku:0}, cap:"Solar analogue: coronal hole breeze"},
-  high:{ d:"The default on Fable 5.1 and Sonnet 5.5 (Opus 5.5 defaults to medium). Setting a model's default explicitly is identical to omitting the parameter.",
-        use:"Complex reasoning, difficult coding, agentic tasks; quality over speed or cost.",
-        spend:3, tool:"Plans before acting; explains changes; comments code properly.",
-        sup:{fable:1,opus:1,sonnet:1,haiku:0}, cap:"Solar analogue: active region"},
-  xhigh:{ d:"Extended capability for long-horizon work: 30-minute-plus agentic and coding runs with token budgets in the millions.",
-        use:"Demanding multi-file refactors, repeated tool calling, deep search and exploration. Set a large max_tokens.",
-        spend:4, tool:"More calls, wider exploration, comprehensive summaries.",
-        sup:{fable:1,opus:1,sonnet:1,haiku:0}, cap:"Solar analogue: M-class flare"},
-  max:{ d:"Absolute maximum capability, no constraints on token spending. Reserve it; on routine work it mostly adds cost.",
-        use:"Genuinely frontier problems demanding the deepest possible reasoning and most thorough analysis.",
-        spend:5, tool:"Exhaustive exploration; expect meaningfully higher spend.",
-        sup:{fable:1,opus:1,sonnet:1,haiku:0}, cap:"Solar analogue: X-class flare"}
+  minimal:{
+    title:"minimal / none",
+    d:"Near-off or disabled reasoning for the lowest latency and smallest output bill. Called 'none' on OpenAI Terra/Luna and 'minimal' on Gemini Helium/Flash-Lite; Claude models floor at 'low' (or thinking: disabled on Haiku 5.5).",
+    use:"High-volume classification, fast routing, simple lookups, and chat turns where chain-of-thought adds latency without improving accuracy.",
+    spend:1,
+    tool:"Minimal planning overhead; fastest time-to-first-token. Note: OpenAI Chat Completions requires 'none' for Luna function calling.",
+    cap:"Solar analogue: solar minimum"
+  },
+  low:{
+    title:"low",
+    d:"Most efficient thinking tier. Significant token savings with modest capability reduction; models scope work tightly to what was asked.",
+    use:"Worker subagents, straightforward code edits, quick triage, and high-volume traffic where speed and cost dominate.",
+    spend:2,
+    tool:"Combines operations, fewer tool calls, minimal preamble, terse confirmations.",
+    cap:"Solar analogue: quiet sun"
+  },
+  medium:{
+    title:"medium",
+    d:"The balanced middle and the most common API default (Claude Opus 5.5 & Haiku 5.5, all four OpenAI GPT-6 models, and Gemini 4 Carbon).",
+    use:"Everyday agentic coding, multi-turn sessions, and solid knowledge work balancing speed, cost, and quality.",
+    spend:3,
+    tool:"Leaner call patterns; checks work without sprawling exploration.",
+    cap:"Solar analogue: coronal hole breeze"
+  },
+  high:{
+    title:"high",
+    d:"Deep reasoning default on Claude Fable 5.2, Sonnet 5.5, Gemini 4 Neon, and Gemini Helium; also the ceiling on Gemini 4 Carbon and Flash-Lite.",
+    use:"Complex reasoning, hard debugging, scientific analysis, and careful writing where quality outranks speed.",
+    spend:4,
+    tool:"Plans thoroughly before acting; verifies edge cases and explains trade-offs.",
+    cap:"Solar analogue: active region"
+  },
+  xhigh:{
+    title:"xhigh",
+    d:"Extended capability for long-horizon work: multi-step agents, wide repo exploration, and hard reasoning where 'high' falls short.",
+    use:"Demanding multi-file refactors, 30+ minute autonomous loops, and deep search. Set a generous output cap so thinking does not truncate the reply.",
+    spend:5,
+    tool:"Broader search, repeated verification loops, richer synthesis. Supported on Claude 5.x, OpenAI GPT-6, and Gemini Neon/Helium.",
+    cap:"Solar analogue: M-class flare"
+  },
+  max:{
+    title:"max",
+    d:"Maximum reasoning ceiling with no token constraints below your output limit. Available on Claude 5.x and OpenAI GPT-6 (Responses API); Gemini tops out at high/xhigh.",
+    use:"Frontier-stakes critiques, virtual review panels, and ceiling benchmarks where accuracy matters far more than latency or token spend.",
+    spend:6,
+    tool:"Exhaustive exploration and self-checking; expect meaningfully higher latency and output-token spend.",
+    cap:"Solar analogue: X-class flare"
+  }
 };
 
-const CATS = {ops:"Quick ops", code:"Code & pipelines", sci:"Science & analysis", write:"Writing & proposals", web:"Web & outreach", agent:"Agents & batch"};
+const CATS = {
+  ops:"Quick ops",
+  code:"Code & pipelines",
+  sci:"Science & analysis",
+  write:"Writing & proposals",
+  web:"Web, media & outreach",
+  agent:"Agents & batch"
+};
 
 const TASKS = [
- {c:"ops", t:"Sanity-check a bash one-liner before it touches the vault", m:"haiku", e:"none", w:"Zero-latency answer; the stakes are low and reversible."},
- {c:"ops", t:"Look up a solar constant or unit conversion mid-calculation", m:"haiku", e:"none", w:"Instant recall beats waiting; verify anything critical."},
- {c:"ops", t:"Summarize today's DKIST observing log into a daily note", m:"haiku", e:"none", w:"Straight compression; no deep reasoning required."},
- {c:"ops", t:"Draft a two-line Slack reply to Cherilynn", m:"haiku", e:"none", w:"The fastest model for throwaway text."},
- {c:"ops", t:"Tidy the research-tasks inbox with Claude Code", m:"sonnet", e:"low", w:"Tool-heavy but simple; low effort means fewer, terser tool calls."},
- {c:"code", t:"Debug a fluxpype traceback", m:"sonnet", e:"high", w:"Fast iteration with real reasoning; escalate to Opus if it resists."},
- {c:"code", t:"Refactor the RHEF module and add tests", m:"opus", e:"xhigh", w:"The documented sweet spot for demanding agentic coding."},
- {c:"code", t:"Add a tool endpoint to the spectral-line MCP server", m:"sonnet", e:"medium", w:"Well-specified agentic coding: the docs' Sonnet 5.5 starting point is medium."},
- {c:"code", t:"Vectorize a slow NumPy loop in GHOSTS", m:"sonnet", e:"high", w:"Focused optimization with a quick feedback loop."},
- {c:"code", t:"Review a PR before it lands in fluxpype", m:"opus", e:"high", w:"Careful multi-file judgment at moderate latency; one notch above Opus 5.5's medium default."},
- {c:"code", t:"Untangle a cross-repo bug spanning fluxpype and GHOSTS", m:"opus", e:"xhigh", w:"Extended exploration across files and repeated tool calls."},
- {c:"code", t:"Overnight autonomous refactor across the whole pipeline", m:"fable", e:"xhigh", w:"Built for long-running agents; xhigh exists for exactly this."},
- {c:"write", t:"Iterate LaTeX on the next HFR-style proposal", m:"opus", e:"high", w:"Knowledge-work drafting at 40% of Fable's price, with Jun 2026 knowledge."},
- {c:"write", t:"Convene a virtual review panel to red-team the proposal", m:"fable", e:"max", w:"The deepest available critique, no token constraints."},
- {c:"write", t:"Draft the Zahavy rebuttal for gilly.space", m:"fable", e:"high", w:"Frontier reasoning about reasoning; fitting."},
- {c:"write", t:"Squeeze the SHINE abstract under the word limit", m:"sonnet", e:"high", w:"Precision editing at conversational speed."},
- {c:"write", t:"Caption a PUNCH nugget for Sarah and Joan", m:"sonnet", e:"medium", w:"Light writing; medium trims cost without losing polish."},
- {c:"write", t:"Turn the DKIST waves notes into a progress report", m:"opus", e:"high", w:"Long synthesis needing structure and judgment."},
- {c:"sci", t:"Interpret a weird Cryo-NIRSP artifact from a figure", m:"fable", e:"high", w:"Hardest-case scientific reasoning on vision input."},
- {c:"sci", t:"Sanity-check the Alfvén-wave detection statistics", m:"opus", e:"high", w:"Careful quantitative reasoning worth the latency."},
- {c:"sci", t:"First-look plots on a fresh FITS dataset", m:"sonnet", e:"high", w:"Exploratory analysis at interactive speed."},
- {c:"sci", t:"Digest 40 papers on solar wind heating in one pass", m:"opus", e:"medium", w:"The 1M-token context swallows the whole stack; the default effort is plenty for synthesis."},
- {c:"sci", t:"Batch-classify 10,000 NIST line identifications", m:"haiku", e:"none", w:"Cheapest per token; run it through the Batch API for the discount."},
- {c:"web", t:"Add a feature to the corona explorer sim", m:"sonnet", e:"high", w:"Canvas iteration thrives on a fast loop."},
- {c:"web", t:"Design a brand-new gilly.space toy from scratch", m:"opus", e:"xhigh", w:"First passes benefit from deep design exploration; iterate in Sonnet after."},
- {c:"web", t:"Compress a VOCAL session into a 7-minute planetarium script", m:"opus", e:"high", w:"Pedagogical restructuring under real constraints."},
- {c:"web", t:"Write alt text for the AGU ECLAC page update", m:"haiku", e:"none", w:"Simple, high-volume accessibility text."},
- {c:"agent", t:"Spawn subagent workers inside a bigger pipeline", m:"sonnet", e:"low", w:"The docs' canonical low-effort role; Haiku 4.5 works here too."},
- {c:"agent", t:"Long-horizon literature sweep that runs unattended", m:"fable", e:"xhigh", w:"Millions-of-tokens budgets are exactly xhigh territory."},
- {c:"agent", t:"Keep a week-long Claude Code session on the vault", m:"opus", e:"medium", w:"The everyday driver at its default; raise effort per message when a turn needs it, which keeps the cache warm."}
+  /* Quick ops */
+  {c:"ops", t:"Sanity-check a bash one-liner before it touches the vault", m:"haiku", e:"low", w:"Sub-second answer at $0.10/$0.50; reversible and low stakes."},
+  {c:"ops", t:"Look up a solar constant or unit conversion mid-calculation", m:"luna", e:"minimal", w:"Setting reasoning to none gives instant recall at $0.10/$0.50."},
+  {c:"ops", t:"Summarize today's DKIST observing log into a daily note", m:"flashlite", e:"minimal", w:"Free-tier capable, fastest Gemini latency, handles messy PDFs or notes directly."},
+  {c:"ops", t:"Draft a two-line Slack reply to a collaborator", m:"haiku", e:"low", w:"Fastest Claude for short, throwaway text."},
+  {c:"ops", t:"Tidy the research-tasks inbox with a coding agent", m:"sonnet", e:"low", w:"Tool-heavy but straightforward; low effort trims tool calls and preamble."},
+  {c:"ops", t:"Parse 50 conference receipts and travel PDFs into CSV", m:"helium", e:"minimal", w:"Native PDF ingestion, Dec 2026 knowledge, and minimal thinking keeps throughput high."},
+
+  /* Code & pipelines */
+  {c:"code", t:"Debug a fluxpype traceback interactively", m:"sonnet", e:"high", w:"Fast iteration with solid reasoning; step up to Opus 5.5 or Sol if it resists."},
+  {c:"code", t:"Refactor the RHEF module and add unit tests", m:"opus", e:"xhigh", w:"Anthropic's documented sweet spot for demanding multi-file agentic coding."},
+  {c:"code", t:"Run daily Codex CLI feature work across a Python package", m:"sol", e:"medium", w:"GPT-6.2 Sol is OpenAI's $2/$10 everyday coding workhorse at its default effort."},
+  {c:"code", t:"Add a tool endpoint to a local MCP server", m:"sonnet", e:"medium", w:"Well-specified agentic coding: Anthropic's Sonnet 5.5 starting point is medium."},
+  {c:"code", t:"Vectorize a slow NumPy loop in GHOSTS", m:"neon", e:"high", w:"Fast frontier coding with high accuracy and $3/$15 list pricing."},
+  {c:"code", t:"Review a tricky PR before merging to main", m:"opus", e:"high", w:"Careful multi-file judgment one notch above Opus 5.5's medium default."},
+  {c:"code", t:"Untangle a cross-repo bug spanning C, Perl, and Python", m:"astra", e:"xhigh", w:"GPT-6.3 Astra checks its work and tries alternate paths when tests fail."},
+  {c:"code", t:"Overnight autonomous refactor across the whole pipeline", m:"fable", e:"xhigh", w:"Built for 30+ minute autonomous runs; 2.5% cache reads keep long sessions tractable."},
+
+  /* Science & analysis */
+  {c:"sci", t:"Interpret a weird Cryo-NIRSP artifact from a figure", m:"fable", e:"high", w:"Frontier-grade visual and physical reasoning when a wrong call wastes days."},
+  {c:"sci", t:"Sanity-check Alfven-wave detection statistics and derivations", m:"carbon", e:"high", w:"Google's strongest mathematical and scientific reasoner at $4/$20."},
+  {c:"sci", t:"Inspect a 2-minute solar corona movie for transient flows", m:"neon", e:"high", w:"Native video input plus 1M unified context; Claude and GPT-6.2 lack direct video."},
+  {c:"sci", t:"First-look plots and exploration on a fresh FITS dataset", m:"sonnet", e:"high", w:"Interactive coding speed with sharp judgment on diagnostic figures."},
+  {c:"sci", t:"Digest 40 papers on solar wind heating in one pass", m:"carbon", e:"medium", w:"1M unified context with no 272k pricing cliff; Opus 5.5 at medium is the Claude peer."},
+  {c:"sci", t:"Batch-classify 10,000 NIST spectral line identifications", m:"luna", e:"minimal", w:"$0.05/$0.25 with Batch API (50% off); Haiku 5.5 matches it on Claude."},
+  {c:"sci", t:"Cross-check a subtle MHD assumption with a second provider", m:"astra", e:"high", w:"Independent model family for adversarial verification against Claude's derivation."},
+
+  /* Writing & proposals */
+  {c:"write", t:"Iterate LaTeX on the next NASA ROSES proposal", m:"opus", e:"high", w:"Strong scientific prose and long-context memory at half Fable's token price."},
+  {c:"write", t:"Convene a virtual review panel to red-team the proposal", m:"fable", e:"max", w:"Anthropic's deepest critique with no token constraints; pair with Astra for diversity."},
+  {c:"write", t:"Draft a subtle methodology rebuttal for a referee report", m:"fable", e:"high", w:"High-stakes reasoning about reasoning; high already captures most of Fable's ceiling."},
+  {c:"write", t:"Squeeze a SHINE abstract cleanly under the word limit", m:"terra", e:"medium", w:"Purpose-built for clear, natural prose at $1/$5 and fast turnaround."},
+  {c:"write", t:"Caption a PUNCH science nugget for the team", m:"sonnet", e:"medium", w:"Light editing and voice control; medium trims cost without losing polish."},
+  {c:"write", t:"Turn a semester of DKIST wave notes into a progress report", m:"opus", e:"high", w:"Long synthesis needing narrative structure and consistent terminology."},
+  {c:"write", t:"Generate a 100k-token annotated literature compendium in one go", m:"carbon", e:"medium", w:"Long decode stretches past 64k/128k caps up to Gemini 4's unified 1M limit."},
+
+  /* Web, media & outreach */
+  {c:"web", t:"Add a live filter to an interactive corona explorer sim", m:"sonnet", e:"high", w:"Canvas and UI iteration thrives on a fast feedback loop."},
+  {c:"web", t:"Design a brand-new gilly.space interactive page from scratch", m:"opus", e:"xhigh", w:"Deep first-pass architecture and visual taste; iterate in Sonnet or Helium after."},
+  {c:"web", t:"Automate a multi-step legacy web form or desktop UI flow", m:"terra", e:"medium", w:"GPT-6.1 Terra is explicitly tuned for precise computer use and screen actions."},
+  {c:"web", t:"Transcribe and critique a recorded 15-minute outreach talk", m:"astra", e:"medium", w:"Direct audio input on the Responses API, or Gemini Helium for native audio+video."},
+  {c:"web", t:"Write alt text for 200 AGU outreach figures", m:"flashlite", e:"minimal", w:"Multimodal vision at $0.30/$2.50 with minimal thinking and a free tier."},
+
+  /* Agents & batch */
+  {c:"agent", t:"Spawn 20 parallel worker subagents inside a repo sweep", m:"helium", e:"low", w:"Built for parallel subagents at $1.50/$7.50 with Dec 2026 knowledge; Haiku 5.5 for tighter budgets."},
+  {c:"agent", t:"Long-horizon literature sweep running unattended overnight", m:"fable", e:"xhigh", w:"Millions-of-tokens autonomous horizons are xhigh territory; Astra persistent mode is the OpenAI peer."},
+  {c:"agent", t:"Keep a week-long coding session warm on the research vault", m:"opus", e:"medium", w:"Run at default medium, bump effort per message only on hard turns so the 5% cache stays warm."}
 ];
 
 const ROWS = [
- {k:"fable", name:"Fable 5.1", pin:10, pout:50, pcache:0.25, ctx:1000, maxo:128, lat:4, cut:"2026-06", def:"high", think:"Adaptive · always on", eff:"low→max"},
- {k:"opus", name:"Opus 5.5", pin:4, pout:20, pcache:0.20, ctx:1000, maxo:128, lat:3, cut:"2026-06", def:"medium", think:"Adaptive · always on", eff:"low→max"},
- {k:"sonnet", name:"Sonnet 5.5", pin:2, pout:10, pcache:0.20, ctx:1000, maxo:128, lat:2, cut:"2026-06", def:"high", think:"Adaptive · floor between_tools", eff:"low→max"},
- {k:"haiku", name:"Haiku 4.5", pin:1, pout:5, pcache:0.10, ctx:200, maxo:64, lat:1, cut:"2025-02", def:"n/a", think:"Extended (opt-in)", eff:"n/a"}
+  {k:"fable",     pin:8.00, pout:40.00, pcache:0.20,  ctx:1000, maxo:128,  lat:4, cut:"2026-06", def:"high",    think:"Adaptive · always on",      eff:"low→max"},
+  {k:"opus",      pin:4.00, pout:20.00, pcache:0.20,  ctx:1000, maxo:128,  lat:3, cut:"2026-06", def:"medium",  think:"Adaptive · always on",      eff:"low→max"},
+  {k:"sonnet",    pin:2.00, pout:10.00, pcache:0.10,  ctx:1000, maxo:128,  lat:2, cut:"2026-06", def:"high",    think:"Adaptive · between_tools",  eff:"low→max"},
+  {k:"haiku",     pin:0.10, pout:0.50,  pcache:0.01,  ctx:1000, maxo:128,  lat:1, cut:"2026-06", def:"medium",  think:"Adaptive · disable <=high", eff:"low→max", cliff:{at:100, pin:0.50, pout:2.50, pcache:0.05, lbl:">100k tier"}},
+  {k:"astra",     pin:8.00, pout:40.00, pcache:0.40,  ctx:1050, maxo:128,  lat:4, cut:"2026-05", def:"medium",  think:"Reasoning + persistent",    eff:"low→max", cliff:{at:272, pin:16.00, pout:60.00, pcache:0.80, lbl:">272k long"}},
+  {k:"sol",       pin:2.00, pout:10.00, pcache:0.10,  ctx:1050, maxo:128,  lat:3, cut:"2026-06", def:"medium",  think:"Reasoning · rejects none",  eff:"low→max", cliff:{at:272, pin:4.00, pout:15.00, pcache:0.20, lbl:">272k long"}},
+  {k:"terra",     pin:1.00, pout:5.00,  pcache:0.05,  ctx:1050, maxo:128,  lat:2, cut:"2026-06", def:"medium",  think:"Adaptive · supports none",  eff:"none→max", cliff:{at:272, pin:2.00, pout:7.50, pcache:0.10, lbl:">272k long"}},
+  {k:"luna",      pin:0.10, pout:0.50,  pcache:0.01,  ctx:1050, maxo:128,  lat:1, cut:"2026-05", def:"medium",  think:"Adaptive · supports none",  eff:"none→max", cliff:{at:272, pin:0.20, pout:0.75, pcache:0.02, lbl:">272k long"}},
+  {k:"carbon",    pin:4.00, pout:20.00, pcache:0.20,  ctx:1000, maxo:1000, lat:4, cut:"2026-11", def:"medium",  think:"Dynamic · thinking_level",  eff:"low→high"},
+  {k:"neon",      pin:3.00, pout:15.00, pcache:0.15,  ctx:1000, maxo:1000, lat:3, cut:"2026-11", def:"high",    think:"Dynamic · thinking_level",  eff:"low→xhigh"},
+  {k:"helium",    pin:1.50, pout:7.50,  pcache:0.075, ctx:1000, maxo:1000, lat:2, cut:"2026-12", def:"high",    think:"Dynamic · thinking_level",  eff:"minimal→xhigh"},
+  {k:"flashlite", pin:0.30, pout:2.50,  pcache:0.03,  ctx:1000, maxo:64,   lat:1, cut:"2026-07", def:"minimal", think:"Dynamic · thinking_level",  eff:"minimal→high"}
 ];
-const LATNAME = {1:"Fastest",2:"Fast",3:"Moderate",4:"Slower"};
-const CUTNAME = {"2026-06":"Jun 2026","2025-02":"Feb 2025"};
+
+const LATNAME = {1:"Fastest",2:"Fast",3:"Moderate",4:"Deliberate"};
+const CUTNAME = {"2026-12":"Dec 2026","2026-11":"Nov 2026","2026-07":"Jul 2026","2026-06":"Jun 2026","2026-05":"May 2026"};
 
 /* ==================== STARFIELD ==================== */
 (function(){
@@ -786,13 +1197,13 @@ const CUTNAME = {"2026-06":"Jun 2026","2025-02":"Feb 2025"};
   let stars=[];
   const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function size(){ cv.width=innerWidth; cv.height=innerHeight;
-    stars = Array.from({length:110},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.1+.2,p:Math.random()*Math.PI*2,s:.4+Math.random()*.8}));
+    stars = Array.from({length:115},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.1+.2,p:Math.random()*Math.PI*2,s:.4+Math.random()*.8}));
     if(rm) draw(0,true);
   }
   function draw(t,still){
     cx.clearRect(0,0,cv.width,cv.height);
     for(const s of stars){
-      const a = still? .5 : .25+.35*Math.abs(Math.sin(t/1600*s+s.p));
+      const a = still? .5 : .25+.35*Math.abs(Math.sin(t/1600*s.s+s.p));
       cx.globalAlpha=a; cx.fillStyle="#AFC4E8";
       cx.beginPath(); cx.arc(s.x,s.y,s.r,0,7); cx.fill();
     }
@@ -805,17 +1216,58 @@ const CUTNAME = {"2026-06":"Jun 2026","2025-02":"Feb 2025"};
 
 /* ==================== STATE ==================== */
 let selModel="opus", selEffort="high", guideModel="opus";
+let hrProv="all", tblProv="all", calcProv="all", calcCheap=true;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 function setAccent(m){ document.documentElement.style.setProperty("--accent", MODELS[m].hex); }
 
-/* ==================== MODEL CARD ==================== */
+/* ==================== H-R PROVIDER FILTER ==================== */
+function setHrProv(p){
+  hrProv=p;
+  $$("#hrFilter .pbtn").forEach(b=>b.classList.toggle("on", b.dataset.p===p));
+  $$(".star").forEach(s=>s.classList.toggle("dim", p!=="all" && s.dataset.p!==p));
+  $$(".track").forEach(tr=>{
+    tr.classList.toggle("hi", p!=="all" && tr.dataset.p===p);
+    tr.classList.toggle("dim", p!=="all" && tr.dataset.p!==p);
+  });
+  $$(".mythos").forEach(m=>m.classList.toggle("dim", p!=="all" && m.dataset.p!==p));
+}
+$("#hrFilter").addEventListener("click",e=>{
+  const b=e.target.closest(".pbtn"); if(b) setHrProv(b.dataset.p);
+});
+
+/* ==================== QUICK MODEL STRIP & CARD ==================== */
+function buildModelStrip(){
+  const groups=[
+    {p:"claude", list:["haiku","sonnet","opus","fable"]},
+    {p:"openai", list:["luna","terra","sol","astra"]},
+    {p:"gemini", list:["flashlite","helium","neon","carbon"]}
+  ];
+  $("#mstrip").innerHTML = groups.map(g=>{
+    const P=PROVIDERS[g.p];
+    const lbl = g.p==="openai" ? "OpenAI · GPT-6" : `${P.name} · ${P.short}`;
+    return `<div class="mgroup">
+      <div class="mgroup-h" style="color:${P.color}"><span>${P.glyph}</span>${lbl}</div>
+      <div class="mgroup-btns">${g.list.map(k=>`<button class="mpill" data-m="${k}">${MODELS[k].short}</button>`).join("")}</div>
+    </div>`;
+  }).join("");
+  $("#mstrip").addEventListener("click",e=>{
+    const b=e.target.closest(".mpill"); if(b) selectModel(b.dataset.m,false);
+  });
+}
+
 function renderCard(){
-  const M=MODELS[selModel];
+  const M=MODELS[selModel], P=PROVIDERS[M.p];
+  $$("#mstrip .mpill").forEach(b=>{
+    const on=b.dataset.m===selModel;
+    b.classList.toggle("on",on);
+    b.style.background = on ? MODELS[b.dataset.m].hex : "";
+    b.style.borderColor = on ? MODELS[b.dataset.m].hex : "";
+  });
   $("#mcard").innerHTML = `
   <div class="mcard-top">
     <div class="mcard-id">
-      <div class="mclass">${M.cls}</div>
+      <div class="mclass">${P.glyph} ${M.cls}</div>
       <div class="mname">${M.name}</div>
       <p class="mtag">${M.tag}</p>
       <span class="mid-chip"><i></i>${M.id}</span>
@@ -830,21 +1282,22 @@ function renderCard(){
       <div class="spec"><span>Latency</span><b>${M.lat}</b></div>
       <div class="spec"><span>Knowledge cutoff</span><b>${M.cut}</b></div>
       <div class="spec"><span>Thinking</span><b>${M.think}</b></div>
-      <div class="spec"><span>Effort levels</span><b>${M.eff}</b></div>
-      <div class="spec"><span>Default effort</span><b>${M.def||"n/a"}</b></div>
+      <div class="spec"><span>Dial stops</span><b>${M.eff}</b></div>
+      <div class="spec"><span>Default dial</span><b>${M.def}</b></div>
     </div>
   </div>
   <div class="mcard-bottom">
     <div class="mlist go"><h4>Reach for it when</h4><ul>${M.go.map(x=>`<li>${x}</li>`).join("")}</ul></div>
     <div class="mlist no"><h4>Skip it when</h4><ul>${M.no.map(x=>`<li>${x}</li>`).join("")}</ul></div>
   </div>
-  <div class="mcard-effort"><span class="lbl">Effort guidance for this model</span>${M.effNote}</div>`;
+  <div class="mcard-effort"><span class="lbl">${P.param} guidance for ${M.name}</span>${M.effNote}</div>`;
   $("#liveModel").textContent = "Selected: "+M.name;
 }
 
 function selectModel(m, scroll){
   selModel=m; setAccent(m);
   $$(".star").forEach(s=>s.classList.toggle("sel", s.dataset.m===m));
+  if(hrProv!=="all" && MODELS[m].p!==hrProv) setHrProv("all");
   renderCard();
   setGuide(m);
   if(scroll) $("#card").scrollIntoView({behavior:"smooth",block:"start"});
@@ -855,7 +1308,7 @@ $$(".star").forEach(s=>{
 });
 
 /* ==================== DECISION HELPER ==================== */
-const ans={q1:null,q2:null,q3:null};
+const ans={q0:"any",q1:null,q2:null,q3:null};
 $$(".opts").forEach(g=>{
   g.addEventListener("click",e=>{
     const b=e.target.closest(".opt"); if(!b) return;
@@ -865,81 +1318,220 @@ $$(".opts").forEach(g=>{
     if(ans.q1!==null&&ans.q2&&ans.q3) verdict();
   });
 });
-const ORDER=["haiku","sonnet","opus","fable"];
-function verdict(){
-  const {q1,q2,q3}=ans;
-  let m, e, why=[];
+
+const LADDERS = {
+  claude:["haiku","sonnet","opus","fable"],
+  openai:["luna","terra","sol","astra"],
+  gemini:["flashlite","helium","neon","carbon"]
+};
+
+function pickInProvider(p, q1, q2, q3){
+  const L = LADDERS[p];
+  let i = q1;
+  if(q2==="cost" && i>0) i-=1;
+  if(q2==="best" && i<3) i+=1;
+  let m = L[i], e = MODELS[m].def;
   if(q3==="batch" && q1<=1){
-    m="haiku"; e="none";
-    why=["Cheapest tokens in the lineup for volume work","Run it through the Batch API for the discount","Haiku skips the effort system; use extended thinking budgets if depth is needed"];
+    m = L[0];
+    e = p==="claude" ? "low" : "minimal";
   } else if(q3==="auto"){
-    m = q2==="cost" ? "opus" : "fable"; e="xhigh";
-    why=[ m==="fable" ? "Fable 5.1 is positioned precisely for long-running agents" : "Opus 5.5 handles long-horizon runs near Fable capability at 40% of the price",
-      "xhigh is built for 30-minute-plus runs with token budgets in the millions",
-      "Set a large max_tokens so it has room to think and act"];
+    if(p==="claude"){ m = q2==="cost" ? "opus" : "fable"; e="xhigh"; }
+    else if(p==="openai"){ m = q2==="cost" ? "sol" : "astra"; e="xhigh"; }
+    else { m = q2==="cost" ? "neon" : "carbon"; e = m==="carbon" ? "high" : "xhigh"; }
+  } else if(q3==="ctx"){
+    if(p==="claude" && m==="haiku") m="sonnet";
+    if(p==="gemini" && m==="flashlite") m="helium";
+    e = q2==="best" ? (MODELS[m].levels.xhigh ? "xhigh" : "high") : (q2==="cost" ? "medium" : MODELS[m].def);
+  } else if(q3==="media"){
+    if(p==="openai"){ m = q1>=2 ? "astra" : "terra"; e = q1>=2 ? "high" : "medium"; }
+    else if(p==="gemini"){ m = q1===0 ? "flashlite" : (q1===1 ? "helium" : (q1===2 ? "neon" : "carbon")); e = MODELS[m].def; }
+    else { m = L[Math.max(1, i)]; e = q2==="best" ? "high" : MODELS[m].def; }
   } else {
-    let i = q1;
-    if(q2==="cost" && i>0) i-=1;
-    if(q2==="best" && i<3) i+=1;
-    m = ORDER[i];
-    if(q3==="ctx" && m==="haiku") { m="sonnet"; why.push("Haiku tops out at 200k context; Sonnet's 1M window covers you"); }
-    if(q3==="batch") { m="sonnet"; why.push("For heavier batch work, Sonnet at low effort beats Haiku on quality per dollar"); }
-    // effort
-    if(m==="haiku") e="none";
-    else if(m==="sonnet") e = q3==="batch" ? "low" : (q2==="cost" ? (q1<=1?"low":"medium") : (q2==="best"&&q1>=2 ? "xhigh":"high"));
-    else if(m==="opus") e = (q1===3||q2==="best") ? "xhigh" : (q2==="cost" ? "medium" : "high");
-    else e = q2==="best" ? (q1===3?"max":"xhigh") : "high";
-    // reasons
-    const R={
-      haiku:["Fastest and cheapest; right-sized for the job","Near-frontier intelligence covers simple tasks fine"],
-      sonnet:["The speed-to-intelligence sweet spot for this workload","$2 / $10 list price with 1M context and Jun 2026 knowledge"],
-      opus:["The docs' recommended starting point for serious work","$4 / $20 and 5% cache reads: the cheapest frontier-class tokens"],
-      fable:["The most capable widely released model; this task earns it","Adaptive thinking is always on; expect depth, accept latency"]
-    };
-    why=R[m].concat(why);
-    if(e==="max") why.push("max removes all token constraints; reserve it for exactly this");
-    if(e==="xhigh") why.push("xhigh unlocks extended exploration and repeated tool calls");
-    if(e==="low"||e==="medium") why.push("Lower effort trims tool calls and cost while quality holds on routine work");
+    if(q2==="cost") e = MODELS[m].levels.minimal && q1===0 ? "minimal" : (q1<=1 ? "low" : "medium");
+    else if(q2==="best") e = (q1===3 && MODELS[m].levels.max) ? "max" : (MODELS[m].levels.xhigh ? "xhigh" : "high");
+    else e = q1>=2 ? "high" : MODELS[m].def;
   }
-  const alt = m==="fable" ? ["opus","Opus 5.5 at xhigh gets close at 40% of the price; worth an eval."]
-    : m==="opus" ? ["fable","If the answer really matters, Fable 5.1 is the ceiling."]
-    : m==="sonnet" ? ["opus","Hitting its limits? Opus 5.5 at high is the natural escalation."]
-    : ["sonnet","Need more headroom? Sonnet 5.5 at low keeps costs sane with more brains."];
-  const M=MODELS[m], A=MODELS[alt[0]];
+  return {m, e};
+}
+
+function verdict(){
+  const {q0,q1,q2,q3}=ans;
+  let pick, alt, why=[];
+
+  if(q0!=="any"){
+    pick = pickInProvider(q0, q1, q2, q3);
+    const L = LADDERS[q0], idx = L.indexOf(pick.m);
+    const altM = idx < 3 ? L[idx+1] : L[idx-1];
+    const altTxt = idx < 3
+      ? `Hitting ${MODELS[pick.m].short}'s ceiling? Step up to ${MODELS[altM].name}.`
+      : `Want lower latency or lower cost? ${MODELS[altM].name} covers most of this tier.`;
+    alt = [altM, altTxt];
+  } else {
+    // Cross-provider best fit
+    if(q3==="media"){
+      if(q1<=1 && q2==="cost"){
+        pick = {m:"flashlite", e:"minimal"};
+        alt = ["terra", "For desktop/browser computer use specifically, GPT-6.1 Terra ($1/$5) is tuned for screen actions."];
+        why.push("Native image, audio, video, and PDF input at $0.30/$2.50 with a free API tier");
+      } else if(q1<=1){
+        pick = {m:"terra", e:"medium"};
+        alt = ["helium", "Need native video or audio streams? Gemini Helium ($1.50/$7.50) defaults to automatic video processing."];
+        why.push("GPT-6.1 Terra is purpose-built for visual reasoning and precise computer use at $1/$5");
+      } else if(q1===2){
+        pick = {m:"neon", e:"high"};
+        alt = ["astra", "Need audio input plus persistent multi-tool coding? GPT-6.3 Astra is the OpenAI peer."];
+        why.push("Native video, audio, image, and document understanding with a unified 1M window at $3/$15");
+      } else {
+        pick = {m:"carbon", e:"high"};
+        alt = ["fable", "For image-only scientific figures where Anthropic's critique shines, Claude Fable 5.2 is the peer."];
+        why.push("Google's strongest multimodal reasoner with unified 1M context and long decode at $4/$20");
+      }
+    } else if(q3==="batch" && q1<=1){
+      pick = q2==="best" ? {m:"helium", e:"low"} : {m:"haiku", e:"low"};
+      alt = q2==="best"
+        ? ["sonnet", "Claude Sonnet 5.5 at low effort is the Anthropic alternative at $2/$10."]
+        : ["luna", "GPT-6 Luna matches $0.10/$0.50 (with effort: none and 50% Batch/Flex discounts)."];
+      why.push(pick.m==="haiku" ? "Matches the $0.10/$0.50 floor on prompts up to 100k, halved again via Batch API" : "Strong multimodal throughput at $1.50/$7.50 with minimal/low thinking levels");
+    } else if(q3==="ctx"){
+      if(q1<=1 && q2==="cost"){
+        pick = {m:"helium", e:"medium"};
+        alt = ["sonnet", "Claude Sonnet 5.5 stays flat at $2/$10 up to 1M with 5% cache reads."];
+      } else if(q1>=3 || q2==="best"){
+        pick = {m:"carbon", e:"high"};
+        alt = ["opus", "Claude Opus 5.5 matches $4/$20 flat to 1M and supports per-message effort shifts."];
+      } else {
+        pick = {m:"opus", e:"medium"};
+        alt = ["neon", "Gemini 4 Neon costs $3/$15 flat across a unified 1M input+output window."];
+      }
+      why.push("Stays flat past 272k tokens (OpenAI GPT-6 doubles input/cache and 1.5x output above 272k)");
+    } else if(q3==="auto"){
+      pick = q2==="cost" ? {m:"opus", e:"xhigh"} : {m:"fable", e:"xhigh"};
+      alt = q2==="cost"
+        ? ["sol", "GPT-6.2 Sol ($2/$10) or Gemini 4 Neon ($3/$15) cut token spend further for structured agents."]
+        : ["astra", "GPT-6.3 Astra ($8/$40) with persistent reasoning or xhigh is OpenAI's long-horizon peer."];
+      why.push("Built for 30+ minute autonomous loops with deep prompt-cache discounts (2.5% on Fable, 5% on Opus)");
+    } else {
+      // Standard 2D matrix (q1 x q2)
+      const grid = {
+        "0-cost":{m:"luna", e:"minimal", alt:["haiku","Claude Haiku 5.5 matches $0.10/$0.50 on short prompts."]},
+        "0-bal": {m:"haiku", e:"low", alt:["helium","Gemini Helium gives Dec 2026 knowledge and a free API tier."]},
+        "0-best":{m:"helium", e:"medium", alt:["terra","GPT-6.1 Terra ($1/$5) is crisp for fast drafts and visual checks."]},
+        "1-cost":{m:"terra", e:"medium", alt:["helium","Gemini Helium ($1.50/$7.50) adds native video/audio and a free tier."]},
+        "1-bal": {m:"sonnet", e:"high", alt:["sol","GPT-6.2 Sol matches $2/$10 as OpenAI's everyday workhorse."]},
+        "1-best":{m:"sol", e:"high", alt:["neon","Gemini 4 Neon ($3/$15) brings Nov 2026 knowledge and unified 1M."]},
+        "2-cost":{m:"sol", e:"medium", alt:["sonnet","Claude Sonnet 5.5 at medium effort matches $2/$10 for well-specified coding."]},
+        "2-bal": {m:"opus", e:"high", alt:["neon","Gemini 4 Neon ($3/$15) is 25% cheaper with native multimodal inputs."]},
+        "2-best":{m:"carbon", e:"high", alt:["opus","Claude Opus 5.5 at xhigh matches $4/$20 with per-message effort control."]},
+        "3-cost":{m:"carbon", e:"high", alt:["opus","Claude Opus 5.5 at xhigh also lands at $4/$20 with 5% cache reads."]},
+        "3-bal": {m:"fable", e:"high", alt:["astra","GPT-6.3 Astra matches $8/$40 and adds persistent reasoning + audio."]},
+        "3-best":{m:"fable", e:"max", alt:["astra","Pair with GPT-6.3 Astra at max on the Responses API for an independent second opinion."]}
+      };
+      const g = grid[q1+"-"+q2];
+      pick = {m:g.m, e:g.e};
+      alt = g.alt;
+    }
+  }
+
+  const M=MODELS[pick.m], P=PROVIDERS[M.p], A=MODELS[alt[0]], AP=PROVIDERS[A.p];
+  const dialStr = M.levels[pick.e] || M.def;
+  const reasons = [
+    M.tag,
+    `${M.pin} in / ${M.pout} out / ${M.pcache} cache hit per MTok; ${M.ctx} context, ${M.cut} knowledge cutoff`
+  ].concat(why);
+  if(q3==="ctx" && M.p==="openai") reasons.push("Heads up: OpenAI GPT-6 doubles input/cache and raises output 1.5x above 272k input tokens");
+  if(dialStr==="max") reasons.push("max removes thinking token constraints; reserve it for frontier-stakes passes");
+  else if(dialStr==="xhigh") reasons.push("xhigh unlocks extended exploration and repeated tool calls; set a generous output cap");
+  else if(dialStr==="low"||dialStr==="minimal"||dialStr==="none") reasons.push(`Running at ${dialStr} cuts latency and thinking-token spend on routine work`);
+
   const v=$("#verdict");
   v.className="verdict show";
   v.style.borderColor=M.hex;
   v.innerHTML=`
     <div class="v-top" style="color:${M.hex}">
-      <span class="v-star"></span>
-      <span class="v-name" style="color:var(--ink)">${M.name}</span>
-      <span class="v-effort">${e==="none" ? "no effort param" : "effort: "+e}</span>
+      <span class="v-glyph">${P.glyph}</span>
+      <div>
+        <div class="v-prov">${P.name} · ${M.id}</div>
+        <div class="v-name" style="color:var(--ink)">${M.name}</div>
+      </div>
+      <span class="v-effort">${P.param}: ${dialStr}</span>
     </div>
-    <ul class="v-why">${why.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ul>
-    <div class="v-alt">Runner-up: <b style="color:${A.hex}">${A.name}</b>: ${alt[1]}</div>`;
-  selectModel(m,false);
-  if(e!=="none") setEffort(e);
+    <ul class="v-why">${reasons.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="v-alt">Runner-up: <b style="color:${A.hex}">${AP.glyph} ${A.name}</b>: ${alt[1]}</div>`;
+  selectModel(pick.m,false);
+  setEffort(pick.e);
 }
 
 /* ==================== EFFORT CONSOLE ==================== */
+function buildGuideTabs(){
+  const groups=[
+    {p:"claude", list:["fable","opus","sonnet","haiku"]},
+    {p:"openai", list:["astra","sol","terra","luna"]},
+    {p:"gemini", list:["carbon","neon","helium","flashlite"]}
+  ];
+  $("#gTabs").innerHTML = groups.map(g=>{
+    const P=PROVIDERS[g.p];
+    return `<div class="g-row">
+      <span class="g-plbl" style="color:${P.color}">${P.glyph} ${P.short}</span>
+      ${g.list.map(k=>`<button class="g-tab" data-m="${k}">${MODELS[k].short}</button>`).join("")}
+    </div>`;
+  }).join("");
+  $("#gTabs").addEventListener("click",e=>{
+    const t=e.target.closest(".g-tab"); if(t) setGuide(t.dataset.m);
+  });
+}
+
+function renderSnippet(){
+  const M=MODELS[guideModel];
+  const mapped = M.levels[selEffort];
+  const effective = mapped || M.def;
+  const noteLine = mapped
+    ? `<span class="c1"># ● on the rail marks ${M.short}'s default (${M.def})</span>\n`
+    : `<span class="warn"># Note: ${M.short} does not support "${selEffort}"; showing default ("${M.def}") below</span>\n`;
+
+  let code="";
+  if(M.p==="claude"){
+    code = noteLine +
+`response = client.messages.create(
+    model=<span class="c2">"${M.id}"</span>,
+    max_tokens=<span class="c3">${selEffort==="xhigh"||selEffort==="max"?"16384":"4096"}</span>,
+    messages=[{<span class="c2">"role"</span>: <span class="c2">"user"</span>, <span class="c2">"content"</span>: prompt}],
+    output_config={<span class="c2">"effort"</span>: <span class="eff">"${effective}"</span>},  <span class="c1"># Anthropic Messages API</span>
+)`;
+  } else if(M.p==="openai"){
+    code = noteLine +
+`response = client.responses.create(
+    model=<span class="c2">"${M.id}"</span>,
+    reasoning={<span class="c2">"effort"</span>: <span class="eff">"${effective}"</span>},  <span class="c1"># OpenAI Responses API</span>
+    input=[{<span class="c2">"role"</span>: <span class="c2">"user"</span>, <span class="c2">"content"</span>: prompt}],
+)`;
+  } else {
+    code = noteLine +
+`interaction = client.interactions.create(
+    model=<span class="c2">"${M.id}"</span>,
+    input=prompt,
+    generation_config={<span class="c2">"thinking_level"</span>: <span class="eff">"${effective}"</span>},  <span class="c1"># Gemini Interactions API</span>
+)`;
+  }
+  $("#codePre").innerHTML = code;
+}
+
 function setEffort(e){
   selEffort=e;
   $$(".stop").forEach(s=>{ const on=s.dataset.e===e; s.classList.toggle("on",on); s.setAttribute("aria-checked",on); });
   const E=EFFORT[e];
-  $("#eTitle").textContent=e;
+  $("#eTitle").textContent=E.title;
   $("#eDesc").textContent=E.d;
   $("#eUse").textContent=E.use;
   $("#eTool").textContent=E.tool;
-  $("#eSpend").innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=E.spend?"f":""}"></i>`).join("");
-  $("#eSup").innerHTML=["fable","opus","sonnet","haiku"].map(k=>{
-    const ok=E.sup[k];
-    return `<span class="sup ${ok?"y":"n"}" style="color:${MODELS[k].hex}">${MODELS[k].name.replace("Claude ","")}</span>`;
+  $("#eSpend").innerHTML=[1,2,3,4,5,6].map(i=>`<i class="${i<=E.spend?"f":""}"></i>`).join("");
+  $("#eSup").innerHTML=MODEL_ORDER.map(k=>{
+    const M=MODELS[k], val=M.levels[e];
+    return `<span class="sup ${val?"y":"n"}" style="color:${M.hex}" title="${val?M.name+": "+val:M.name+": unsupported"}">${PROVIDERS[M.p].glyph} ${M.short}${val&&val!==e?" ("+val+")":""}</span>`;
   }).join("");
-  $("#cEffort").textContent=`"${e}"`;
-  // corona rings: show rings up to spend level
   const rings=$$("#coronaViz .cring");
-  rings.forEach((r,i)=>{ r.style.opacity = (4-i)<E.spend ? (0.25+0.18*(i)) : 0.06; });
+  rings.forEach((r,i)=>{ r.style.opacity = (4-i)<(E.spend-1) ? (0.24+0.18*i) : 0.06; });
   $("#coronaCap").textContent=E.cap;
+  renderSnippet();
 }
 $("#rail").addEventListener("click",e=>{
   const b=e.target.closest(".stop"); if(b) setEffort(b.dataset.e);
@@ -947,21 +1539,25 @@ $("#rail").addEventListener("click",e=>{
 
 function setGuide(m){
   guideModel=m;
+  const M=MODELS[m];
   $$(".g-tab").forEach(t=>{
     const on=t.dataset.m===m;
     t.classList.toggle("on",on);
     t.style.background = on? MODELS[m].hex : "";
     t.style.borderColor = on? MODELS[m].hex : "";
   });
-  $("#gBody").innerHTML = `<b>${MODELS[m].name}:</b> ${MODELS[m].effNote}`;
-  $$(".stop").forEach(s=>s.classList.toggle("def", s.dataset.e===MODELS[m].def));
-  $("#cModel").textContent = `"${MODELS[m].id}"`;
+  $("#gBody").innerHTML = `<b>${M.name}</b> (${PROVIDERS[M.p].param}): ${M.effNote}`;
+  $$(".stop").forEach(s=>{
+    const k=s.dataset.e;
+    const mapped=M.levels[k];
+    s.classList.toggle("def", mapped===M.def);
+    s.classList.toggle("na", !mapped);
+  });
+  renderSnippet();
 }
-$("#gTabs").addEventListener("click",e=>{
-  const t=e.target.closest(".g-tab"); if(t) setGuide(t.dataset.m);
-});
+
 $("#copyBtn").addEventListener("click",()=>{
-  const txt=$("#codebox pre").innerText;
+  const txt=$("#codePre").innerText;
   navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>{
     $("#copyBtn").textContent="copied";
     setTimeout(()=>$("#copyBtn").textContent="copy",1400);
@@ -969,66 +1565,94 @@ $("#copyBtn").addEventListener("click",()=>{
 });
 
 /* ==================== TASK LIBRARY ==================== */
-let tCat="all", tQ="";
+let tCat="all", tProv="all", tQ="";
 function renderTasks(){
   const grid=$("#tGrid");
-  const list=TASKS.filter(t=>(tCat==="all"||t.c===tCat) && (t.t+" "+t.w+" "+MODELS[t.m].name).toLowerCase().includes(tQ));
-  grid.innerHTML=list.map((t,i)=>`
-    <div class="tcard" data-m="${t.m}" data-e="${t.e}" tabindex="0" role="button" aria-label="${t.t}: recommended ${MODELS[t.m].name}">
-      <div class="tcat">${CATS[t.c]}</div>
+  const list=TASKS.filter(t=>{
+    const M=MODELS[t.m], P=PROVIDERS[M.p];
+    if(tCat!=="all" && t.c!==tCat) return false;
+    if(tProv!=="all" && M.p!==tProv) return false;
+    if(!tQ) return true;
+    return (t.t+" "+t.w+" "+M.name+" "+P.name+" "+P.short+" "+t.e).toLowerCase().includes(tQ);
+  });
+  grid.innerHTML=list.map(t=>{
+    const M=MODELS[t.m], P=PROVIDERS[M.p];
+    const dialVal = M.levels[t.e] || M.def;
+    return `
+    <div class="tcard" data-m="${t.m}" data-e="${t.e}" tabindex="0" role="button" aria-label="${t.t}: recommended ${M.name}">
+      <div class="tcat"><span>${CATS[t.c]}</span><span style="color:${P.color}">${P.short}</span></div>
       <div class="ttitle">${t.t}</div>
       <div class="twhy">${t.w}</div>
       <div class="tfoot">
-        <span class="mbadge" style="color:${MODELS[t.m].hex};border-color:${MODELS[t.m].hex}55"><i></i>${MODELS[t.m].name.replace("Claude ","")}</span>
-        ${t.e!=="none" ? `<span class="ebadge">effort: ${t.e}</span>` : `<span class="ebadge">no effort param</span>`}
+        <span class="mbadge" style="color:${M.hex};border-color:${M.hex}66">${P.glyph} ${M.short}</span>
+        <span class="ebadge">${M.p==="gemini"?"thinking":"effort"}: ${dialVal}</span>
       </div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
   $("#tCount").textContent = list.length+" / "+TASKS.length;
   $("#tEmpty").style.display = list.length? "none":"block";
 }
-$("#tGrid").addEventListener("click",e=>{
-  const c=e.target.closest(".tcard"); if(!c) return;
+function pickTaskCard(c){
   selectModel(c.dataset.m,false);
-  if(c.dataset.e!=="none") setEffort(c.dataset.e);
+  setEffort(c.dataset.e);
   $("#card").scrollIntoView({behavior:"smooth"});
-});
-$("#tGrid").addEventListener("keydown",e=>{
-  if(e.key==="Enter"){ const c=e.target.closest(".tcard"); if(c){ selectModel(c.dataset.m,false); if(c.dataset.e!=="none") setEffort(c.dataset.e); $("#card").scrollIntoView({behavior:"smooth"}); } }
-});
+}
+$("#tGrid").addEventListener("click",e=>{ const c=e.target.closest(".tcard"); if(c) pickTaskCard(c); });
+$("#tGrid").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ const c=e.target.closest(".tcard"); if(c){e.preventDefault();pickTaskCard(c);} } });
 $("#tChips").addEventListener("click",e=>{
   const c=e.target.closest(".chip"); if(!c) return;
   $$("#tChips .chip").forEach(x=>x.classList.remove("on"));
   c.classList.add("on"); tCat=c.dataset.c; renderTasks();
 });
+$("#tProvChips").addEventListener("click",e=>{
+  const c=e.target.closest(".chip"); if(!c) return;
+  $$("#tProvChips .chip").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on"); tProv=c.dataset.p; renderTasks();
+});
 $("#tSearch").addEventListener("input",e=>{ tQ=e.target.value.toLowerCase(); renderTasks(); });
 
 /* ==================== COMPARISON TABLE ==================== */
 let sortK="pin", sortDir=1;
+function fmtPrice(v){ return v<1 ? "$"+v.toFixed(v<0.1 && (v*1000)%10!==0 ? 3 : 2) : "$"+(Number.isInteger(v)?v:v.toFixed(2)); }
+
 function renderTable(){
-  const rows=[...ROWS].sort((a,b)=>{
-    let x=a[sortK],y=b[sortK];
-    if(typeof x==="string"){ return x<y? -sortDir : x>y? sortDir:0; }
+  const filtered = ROWS.filter(r=>tblProv==="all" || MODELS[r.k].p===tblProv);
+  const rows=[...filtered].sort((a,b)=>{
+    if(sortK==="name"){
+      const x=MODELS[a.k].name, y=MODELS[b.k].name;
+      return x<y ? -sortDir : x>y ? sortDir : 0;
+    }
+    let x=a[sortK], y=b[sortK];
+    if(typeof x==="string") return x<y ? -sortDir : x>y ? sortDir : 0;
     return (x-y)*sortDir;
   });
-  $("#cmpBody").innerHTML=rows.map(r=>`
+  $("#cmpBody").innerHTML=rows.map(r=>{
+    const M=MODELS[r.k], P=PROVIDERS[M.p];
+    const maxoStr = r.maxo>=1000 ? "64k / 1M" : r.maxo+"k";
+    const ctxStr = r.ctx===1050 ? "1.05M" : "1M";
+    return `
     <tr>
-      <td class="mcell"><span class="dot" style="background:${MODELS[r.k].hex}"></span>${r.name}</td>
-      <td>$${r.pin}</td>
-      <td>$${r.pout}</td>
-      <td>$${r.pcache.toFixed(2)}</td>
-      <td>${r.ctx>=1000?"1M":r.ctx+"k"}</td>
-      <td>${r.maxo}k</td>
+      <td class="mcell" data-m="${r.k}"><span class="gl" style="color:${M.hex}">${P.glyph}</span>${M.name}<span class="ptag">${P.short}</span></td>
+      <td>${fmtPrice(r.pin)}${r.cliff?"*":""}</td>
+      <td>${fmtPrice(r.pout)}${r.cliff?"*":""}</td>
+      <td>${fmtPrice(r.pcache)}${r.cliff?"*":""}</td>
+      <td>${ctxStr}</td>
+      <td>${maxoStr}</td>
       <td>${LATNAME[r.lat]}</td>
       <td>${CUTNAME[r.cut]}</td>
       <td>${r.def}</td>
       <td>${r.think}</td>
       <td>${r.eff}</td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
   $$("#cmp th").forEach(th=>{
     th.classList.toggle("sorted", th.dataset.k===sortK);
     const arr=th.querySelector(".arr"); if(arr) arr.textContent = th.dataset.k===sortK ? (sortDir>0?"↑":"↓") : "↕";
   });
 }
+$("#cmpBody").addEventListener("click",e=>{
+  const td=e.target.closest("td.mcell"); if(td) selectModel(td.dataset.m,true);
+});
 $$("#cmp th").forEach(th=>{
   if(!["name","pin","pout","pcache","ctx","maxo","lat","cut"].includes(th.dataset.k)) return;
   th.addEventListener("click",()=>{
@@ -1036,27 +1660,63 @@ $$("#cmp th").forEach(th=>{
     renderTable();
   });
 });
+$("#tblFilter").addEventListener("click",e=>{
+  const b=e.target.closest(".pbtn"); if(!b) return;
+  tblProv=b.dataset.p;
+  $$("#tblFilter .pbtn").forEach(x=>x.classList.toggle("on", x.dataset.p===tblProv));
+  renderTable();
+});
 
 /* ==================== COST ESTIMATOR ==================== */
 function renderCost(){
-  const inK=+$("#cIn").value||0, hit=Math.min(100,Math.max(0,+$("#cHit").value||0))/100,
-        outK=+$("#cOut").value||0, n=Math.max(1,+$("#cN").value||1);
-  const rows=ROWS.map(r=>{
-    const perReq=(inK*(1-hit)*r.pin + inK*hit*r.pcache + outK*r.pout)/1000; // $/MTok × k tokens
-    return {r, perReq, total:perReq*n};
-  });
-  const top=Math.max(...rows.map(x=>x.total))||1;
+  const inK=+$("#cIn").value||0,
+        hit=Math.min(100,Math.max(0,+$("#cHit").value||0))/100,
+        outK=+$("#cOut").value||0,
+        n=Math.max(1,+$("#cN").value||1),
+        batch=$("#cBatch").checked ? 0.5 : 1;
+
+  let items = ROWS
+    .filter(r=>calcProv==="all" || MODELS[r.k].p===calcProv)
+    .map(r=>{
+      const longHit = r.cliff && inK > r.cliff.at;
+      const pin = longHit ? r.cliff.pin : r.pin;
+      const pout = longHit ? r.cliff.pout : r.pout;
+      const pcache = longHit ? r.cliff.pcache : r.pcache;
+      const perReq = batch * (inK*(1-hit)*pin + inK*hit*pcache + outK*pout) / 1000;
+      return {r, perReq, total:perReq*n, tierLbl: longHit ? r.cliff.lbl : ""};
+    });
+
+  if(calcCheap) items.sort((a,b)=>a.total-b.total);
+  const top=Math.max(...items.map(x=>x.total))||1;
   const fmt=v=>v<0.01?"$"+v.toFixed(4):v<1?"$"+v.toFixed(3):"$"+v.toFixed(2);
-  $("#calcOut").innerHTML=rows.map(({r,perReq,total})=>`
+
+  $("#calcOut").innerHTML=items.map(({r,perReq,total,tierLbl})=>{
+    const M=MODELS[r.k], P=PROVIDERS[M.p];
+    return `
     <div class="crow">
-      <span class="nm" style="color:${MODELS[r.k].hex}">${r.name}</span>
-      <span class="bar"><i style="width:${(100*total/top).toFixed(1)}%;background:${MODELS[r.k].hex}"></i></span>
+      <span class="nm" style="color:${M.hex}">${P.glyph} ${M.short}${tierLbl?`<span class="tier">${tierLbl}</span>`:""}</span>
+      <span class="bar"><i style="width:${Math.max(1.5,100*total/top).toFixed(1)}%;background:${M.hex}"></i></span>
       <span class="amt">${fmt(total)}${n>1?`<small>${fmt(perReq)} each</small>`:""}</span>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 }
 $$(".calc-in input").forEach(i=>i.addEventListener("input",renderCost));
+$("#calcControls").addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  if(b.id==="calcSort"){
+    calcCheap=!calcCheap;
+    b.textContent = calcCheap ? "Sort: cheapest first" : "Sort: by provider";
+    renderCost();
+    return;
+  }
+  calcProv=b.dataset.p;
+  $$("#calcControls .chip[data-p]").forEach(x=>x.classList.toggle("on", x.dataset.p===calcProv));
+  renderCost();
+});
 
 /* ==================== INIT ==================== */
+buildModelStrip();
+buildGuideTabs();
 selectModel("opus",false);
 setEffort("high");
 setGuide("opus");
