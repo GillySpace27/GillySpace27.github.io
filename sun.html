@@ -107,7 +107,8 @@
     <p class="sun-lead">
       Near-real-time views of the Sun from NASA's SDO/AIA, radially normalized with my
       <a href="https://github.com/sunpy/sunkit-image" target="_blank" rel="noopener">RHE</a>
-      method to pull the faint corona into view. Tap any image for a full-size still or a
+      method to pull the faint corona into view, alongside the LASCO and CCOR-1 coronagraph and
+      SDO/HMI views as their mission teams publish them. Tap any image for a full-size still or a
       48-hour timelapse. <a href="#about-sun">More about these images ↓</a>
     </p>
 
@@ -187,9 +188,11 @@
         video sweeps through temperature rather than time.
       </p>
       <p>
-        Imagery courtesy of NASA/SDO and the AIA science team. Each card has an About button that
-        says which ions and temperatures a channel shows, with a button to copy the citation;
-        <a href="/sun-explainer.html">all twelve are on one printable page</a>.
+        Imagery courtesy of NASA/SDO and the AIA science team. The LASCO, CCOR-1 and HMI cards are
+        the mission teams' own quick-look images, shown unprocessed; each card's About button names
+        its source and credit. For the AIA cards it also says which ions and temperatures a channel
+        shows, with a button to copy the citation;
+        <a href="/sun-explainer.html">the twelve AIA cards are on one printable page</a>.
       </p>
     </div>
   </section>
@@ -204,7 +207,7 @@
     <button type="button" id="sun-info-cite">Copy citation</button>
     <a href="/sun-explainer.html">All channels, printable</a>
   </div>
-  <p class="sun-info__note">Imagery courtesy of NASA/SDO and the AIA science team.</p>
+  <p id="sun-info-credit" class="sun-info__note">Imagery courtesy of NASA/SDO and the AIA science team.</p>
 </dialog>
 <div id="sun-toast" role="status" aria-live="polite"></div>
 <div id="lb">
@@ -228,6 +231,9 @@
     ["1600","AIA 1600 Å (UV)"], ["1700","AIA 1700 Å (UV)"],
     ["composite_uv","Composite (1700/1600/304)"],
     ["dem","Temperature map (DEM)"],
+    ["lasco_c2","LASCO C2 coronagraph"], ["lasco_c3","LASCO C3 coronagraph"],
+    ["ccor1","CCOR-1 coronagraph"],
+    ["hmi_ic","HMI continuum"], ["hmi_b","HMI magnetogram"],
   ];
   const TSCAN_KEY = "video/rhef_tscan.mp4";
   const u = SunData.u;
@@ -497,7 +503,9 @@
     src.href = SunData.CHANNEL_SOURCE; src.target = "_blank"; src.rel = "noopener"; src.textContent = "AIA instrument page";
     if (c && c.logT.length) { const dt = document.createElement("dt"), dd = document.createElement("dd");
                               dt.textContent = "Source"; dd.append(src); dl.append(dt, dd); }
-    document.getElementById("sun-info-note").textContent = SunData.RHEF_NOTE;
+    document.getElementById("sun-info-note").textContent = c && c.credit
+      ? "Shown as the mission team publishes it: no RHEF and no other processing." : SunData.RHEF_NOTE;
+    document.getElementById("sun-info-credit").textContent = (c && c.credit) || "Imagery courtesy of NASA/SDO and the AIA science team.";
     const dlg = document.getElementById("sun-info");
     dlg.dataset.id = id;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");

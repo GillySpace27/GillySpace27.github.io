@@ -183,6 +183,17 @@
     "rainbow":      { instrument: "SDO/AIA", wavelength: "composite", ions: "", logT: [], src: "", note: "false-colour composite of several channels; no single temperature" },
     "composite_uv": { instrument: "SDO/AIA", wavelength: "composite", ions: "", logT: [], src: "", note: "composite product; no single temperature" },
     "dem":          { instrument: "SDO/AIA", wavelength: "DEM",       ions: "", logT: [], src: "", note: "differential emission measure map; a range of temperatures, not one" },
+    // Pass-through stills (NRT Phase 1): the mission team's own quick-look image, no RHEF. `credit` marks them.
+    "lasco_c2": { instrument: "SOHO/LASCO C2", wavelength: "white light", ions: "", logT: [], src: "instruments/LASCO.md:42", note: "scattered white light from coronal electrons; not a temperature",
+                  credit: "Imagery courtesy of the SOHO/LASCO consortium. SOHO is a project of international cooperation between ESA and NASA." },
+    "lasco_c3": { instrument: "SOHO/LASCO C3", wavelength: "white light", ions: "", logT: [], src: "instruments/LASCO.md:42", note: "scattered white light from coronal electrons; not a temperature",
+                  credit: "Imagery courtesy of the SOHO/LASCO consortium. SOHO is a project of international cooperation between ESA and NASA." },
+    "ccor1":    { instrument: "GOES-19/CCOR-1", wavelength: "white light", ions: "", logT: [], src: "", note: "scattered white light from coronal electrons; not a temperature",
+                  credit: "Imagery courtesy of NOAA SWPC (GOES-19 CCOR-1)." },
+    "hmi_ic":   { instrument: "SDO/HMI", wavelength: "continuum", ions: "", logT: [], src: "", note: "visible-light photosphere; not a coronal temperature",
+                  credit: "Imagery courtesy of NASA/SDO and the HMI science team." },
+    "hmi_b":    { instrument: "SDO/HMI", wavelength: "magnetogram", ions: "", logT: [], src: "", note: "line-of-sight magnetic field; not a temperature",
+                  credit: "Imagery courtesy of NASA/SDO and the HMI science team." },
   };
   const AIA_IDS = ["94", "131", "171", "193", "211", "304", "335", "1600", "1700"];
   // The nine AIA channels from cool to hot by their first (lowest) characteristic log T.
