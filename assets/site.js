@@ -295,7 +295,7 @@
       { t: 'Ensō calendar', u: '/enso/', k: 'brushstroke daily' },
       { t: 'Ensō editor', u: '/enso/pixelated-enso.html', k: 'sliders' },
       { t: 'Spectrum Sudoku', u: '/sudoku/', k: 'puzzle color' },
-      { t: 'Which Claude? A model field guide', u: '/whichclaude.html', k: 'ai models opus sonnet haiku fable' },
+      { t: 'Which model? Claude, OpenAI & Gemini field guide', u: '/whichclaude.html', k: 'ai models claude opus sonnet haiku fable openai gpt astra sol terra luna gemini carbon neon helium flash' },
       { t: 'Store: My Heliogram', u: '/shop.html', k: 'prints buy' },
       { t: 'About & CV', u: '/about.html', k: 'bio resume contact' },
       { t: 'Software', u: '/heliosoftware/', k: 'software apps heliosoftware heliograph heliogram heliofits studio rhef' },

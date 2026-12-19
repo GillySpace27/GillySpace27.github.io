@@ -216,9 +216,9 @@
     {
       "path": "whichclaude.html",
       "url": "/whichclaude.html",
-      "title": "The Model Sequence \u2014 a Claude field guide",
-      "palette": "Which Claude? A model field guide",
-      "keywords": "ai models opus sonnet haiku fable",
+      "title": "The Model Sequence: a frontier model field guide",
+      "palette": "Which model? Claude, OpenAI & Gemini field guide",
+      "keywords": "ai models claude opus sonnet haiku fable openai gpt astra sol terra luna gemini carbon neon helium flash",
       "sitemap": true,
       "priority": "0.6",
       "archived": false
