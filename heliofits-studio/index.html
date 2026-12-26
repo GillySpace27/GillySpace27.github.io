@@ -98,6 +98,16 @@ brew upgrade --cask gillyspace27/tap/hfstudio</code></pre>
     <p>If Homebrew refuses the tap as untrusted, run <code>brew trust gillyspace27/tap</code> once, then install again. Needs macOS 14 or later.</p>
   </section>
 
+  <section class="brew" id="python" aria-labelledby="python-h">
+    <h2 id="python-h">Go on in Python</h2>
+    <p>In Studio, <b>Layers &gt; Send to Python</b> writes a FITS layer's frames as science FITS files and puts sunpy code
+       on the clipboard. To drive Studio itself from a script or notebook, install our Python package,
+       <a href="https://pypi.org/project/pyheliofits/">pyheliofits</a>, and turn on Settings &gt; General &gt; Local API in Studio.</p>
+    <pre id="python-install"><code>python3 -m pip install pyheliofits</code></pre>
+    <div class="cite__bar"><button type="button" class="cite__copy" data-cite-copy="python-install" hidden>Copy install command</button><span class="cite__status" role="status"></span></div>
+    <p>It needs Python 3.10 or newer. There are <a href="https://github.com/GillySpace27/pyHelioFITS/tree/main/notebooks">example notebooks</a> to start from.</p>
+  </section>
+
   <p class="links">
     <a class="sec" id="guide" data-release="heliofits-studio" data-release-asset="guide" href="https://github.com/GillySpace27/HelioFITS-Studio/releases/download/v0.9.4/HFStudio-Guide.pdf">Field guide (PDF)</a>
     <a class="sec" id="notes" data-release="heliofits-studio" data-release-field="url" href="https://github.com/GillySpace27/HelioFITS-Studio/releases/tag/v0.9.4">What's new</a>
