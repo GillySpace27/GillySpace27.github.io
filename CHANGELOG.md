@@ -3,6 +3,12 @@
 Notable changes to gilly.space, newest first, by commit date. Full history:
 `git log`. Add an entry with each change worth telling a visitor or an agent.
 
+## Unreleased
+
+- The Sun page, the wall and the pages that describe them say 4 days instead of 48 hours,
+  and the Stage reads each clip's own length, so it is right for 48 hour, growing and
+  4 day clips. Merge once the video Lambda serves 4-day movies.
+
 ## 2026-10-11
 
 - Software names brought up to date: HelioFITS Studio is described as its README

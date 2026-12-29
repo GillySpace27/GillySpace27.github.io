@@ -63,10 +63,10 @@ assert.equal(S.freshness("garbage", now), "unknown");
 assert.equal(S.freshness(undefined, now), "unknown");
 assert.equal(S.freshness("2026-10-02T16:00:00Z", now), "unknown");
 assert.equal(S.FRESH_OK_MIN, 60); assert.equal(S.FRESH_STALE_MIN, 180);
-assert.equal(S.FPS, 18); assert.equal(S.SLOTS, 144);
+assert.equal(S.FPS, 18); assert.equal(S.SLOTS, 288);
 
 same(S.parseHash("#stage=171@37"), { stage: { id: "171", slot: 37 } });
-same(S.parseHash("#stage=171@999"), { stage: { id: "171", slot: 143 } });
+same(S.parseHash("#stage=171@999"), { stage: { id: "171", slot: 287 } });
 same(S.parseHash("#composite_uv"), { card: "composite_uv" });
 same(S.parseHash("#about-sun"), {});
 same(S.parseHash(""), {});

@@ -58,7 +58,7 @@ video
 | `updated` | ISO 8601 UTC with `Z`, for example `2026-10-01T15:23:15Z`: time of the newest still; also the `?v=` cache-buster | `sun.html:232` |
 | `img1k` | key `1k/rhef_<id>_1k.png` | `sun.html:234`, `:241` |
 | `thumb` | key `thumb/rhef_<id>_thumb.png` | `sun.html:236` |
-| `video` | key `video/rhef_<id>_1k.mp4`, the 48-hour timelapse | `sun.html:234` |
+| `video` | key `video/rhef_<id>_1k.mp4`, the 4-day timelapse (48 hours before the Lambda window change; take the frame count from the clip: duration x 18) | `sun.html:234` |
 
 Optional fields. The producer may write them; a reader must not require them:
 

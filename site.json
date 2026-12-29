@@ -114,7 +114,7 @@
       "sitemap": true,
       "priority": "0.9",
       "archived": false,
-      "description": "Near-real-time images of the Sun from NASA's SDO/AIA, radially normalized with RHE to reveal the faint corona. Updated every 20 minutes, with 48-hour timelapse videos.",
+      "description": "Near-real-time images of the Sun from NASA's SDO/AIA, radially normalized with RHE to reveal the faint corona. Updated every 20 minutes, with 4-day timelapse videos.",
       "og_image": "https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_rainbow_1k.png"
     },
     {

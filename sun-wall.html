@@ -118,7 +118,7 @@ function wallStoreLink(id, whenMs) {
 // wallOptions end
 const OPT = wallOptions(location.search);
 const WALL_CREDIT = "Imagery courtesy of NASA/SDO and the AIA science team.";
-const RATE = 0.5;                 // each 48 h clip is only 8 s at native 18 fps
+const RATE = 0.5;                 // a 4 day clip is 16 s at native 18 fps, 32 s at this rate
 const REFRESH_MS = 20 * 60 * 1000; // pipeline cadence
 
 const stage = document.getElementById("stage"), cap = document.getElementById("cap");
@@ -265,7 +265,7 @@ function play(){
   v.play().catch(()=>{});
   cap.querySelector("b").textContent = m.label;
   cap.querySelector("span").textContent =
-    "48 h to " + new Date(m.updated).toLocaleString([], {
+    "4 days to " + new Date(m.updated).toLocaleString([], {
       month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
   if (OPT.qr) drawQr(wallStoreLink(m.id, Date.parse(m.updated)));
   if (OPT.caption !== "0") cap.classList.add("on");

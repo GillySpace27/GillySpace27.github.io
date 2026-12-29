@@ -29,17 +29,17 @@ assert.equal(S.tempText("nope"), "unknown");
 
 // Slot clock: 20 minute grid ending at `through` (else `updated`).
 const m = { updated: "2026-10-01T15:20:00Z" };
-assert.equal(new Date(S.slotTime(m, 143).ms).toISOString(), "2026-10-01T15:20:00.000Z");
-assert.equal(new Date(S.slotTime(m, 142).ms).toISOString(), "2026-10-01T15:00:00.000Z");
-assert.equal(new Date(S.slotTime(m, 0).ms).toISOString(), "2026-09-29T15:40:00.000Z", "48 h minus one step");
+assert.equal(new Date(S.slotTime(m, 287).ms).toISOString(), "2026-10-01T15:20:00.000Z");
+assert.equal(new Date(S.slotTime(m, 286).ms).toISOString(), "2026-10-01T15:00:00.000Z");
+assert.equal(new Date(S.slotTime(m, 0).ms).toISOString(), "2026-09-27T15:40:00.000Z", "4 days minus one step");
 assert.equal(S.slotTime(m, 5).exact, false);
-assert.equal(new Date(S.slotTime({ updated: "2026-10-01T15:20:00Z", through: "2026-10-01T15:00:00Z" }, 143).ms).toISOString(), "2026-10-01T15:00:00.000Z", "through wins");
+assert.equal(new Date(S.slotTime({ updated: "2026-10-01T15:20:00Z", through: "2026-10-01T15:00:00Z" }, 287).ms).toISOString(), "2026-10-01T15:00:00.000Z", "through wins");
 assert.ok(isNaN(S.slotTime({}, 3).ms), "no time at all is NaN, not a guess");
 assert.ok(isNaN(S.slotTime(null, 3).ms));
-const exact = { updated: "2026-10-01T15:20:00Z", times: Array.from({ length: 144 }, (_, i) => new Date(Date.parse("2026-09-29T15:40:00Z") + i * 1200000).toISOString()) };
+const exact = { updated: "2026-10-01T15:20:00Z", times: Array.from({ length: 288 }, (_, i) => new Date(Date.parse("2026-09-27T15:40:00Z") + i * 1200000).toISOString()) };
 assert.equal(S.slotTime(exact, 10).exact, true, "per-slot times, when the producer writes them, are exact");
-assert.equal(S.slotTime(exact, 10).ms, Date.parse("2026-09-29T19:00:00Z"));
-assert.equal(S.slotTime(m, 999).ms, S.slotTime(m, 143).ms, "slot clamps");
+assert.equal(S.slotTime(exact, 10).ms, Date.parse("2026-09-27T19:00:00Z"));
+assert.equal(S.slotTime(m, 999).ms, S.slotTime(m, 287).ms, "slot clamps");
 assert.equal(S.slotTime(m, -4).ms, S.slotTime(m, 0).ms);
 
 // Same moment across channels whose newest frames differ.
@@ -48,15 +48,25 @@ assert.equal(S.alignSlot(a, b, 72), 72, "equal clocks keep the slot");
 const later = { updated: "2026-10-01T16:00:00Z" };            // newest frame two steps later
 assert.equal(S.alignSlot(a, later, 72), 70, "a later clip shows the same moment two slots earlier");
 assert.equal(S.alignSlot(later, a, 72), 74);
-assert.equal(S.alignSlot(a, later, 143), 141);
-assert.equal(S.alignSlot(later, a, 143), 143, "clamped at the end");
+assert.equal(S.alignSlot(a, later, 287), 285);
+assert.equal(S.alignSlot(later, a, 287), 287, "clamped at the end");
 assert.equal(S.alignSlot({}, b, 72), 72, "unknown time: keep the slot");
 assert.equal(S.alignSlot(a, null, 72), 72);
 assert.equal(S.alignSlot(a, exact, 100), 100, "per-slot times of the target are used when present");
 assert.equal(S.alignSlot(later, exact, 100), 102, "nearest exact slot: the target ends two steps earlier");
 assert.equal(S.slotVideoTime(0), 0.5 / 18);
 assert.equal(S.slotVideoTime(72), 72.5 / 18);
-assert.equal(S.slotVideoTime(500), 143.5 / 18, "clamped");
+assert.equal(S.slotVideoTime(500), 287.5 / 18, "clamped");
+
+// A clip's own slot count wins over the full window: 48 h clips, and clips still growing to 4 days.
+assert.equal(S.slotsIn(8), 144); assert.equal(S.slotsIn(16), 288); assert.equal(S.slotsIn(7.9444), 143);
+assert.equal(S.slotsIn(NaN), S.SLOTS, "length not known yet"); assert.equal(S.slotsIn(0), S.SLOTS);
+assert.equal(new Date(S.slotTime(m, 143, 144).ms).toISOString(), "2026-10-01T15:20:00.000Z", "newest frame of a 48 h clip");
+assert.equal(new Date(S.slotTime(m, 0, 144).ms).toISOString(), "2026-09-29T15:40:00.000Z", "48 h minus one step");
+assert.equal(S.alignSlot(a, b, 287, 288, 144), 143, "newest to newest, long clip to short");
+assert.equal(S.alignSlot(a, b, 100, 144, 288), 244, "the same moment, short clip to long");
+assert.equal(S.alignSlot(a, b, 10, 288, 144), 0, "a moment before the short clip: its first frame");
+assert.equal(S.slotVideoTime(500, 144), 143.5 / 18);
 assert.equal(typeof win.SunStage.init, "function");
 for (const k of ["setChannel", "seek", "play", "pause", "walk", "state"]) assert.equal(typeof win.SunStage[k], "function", k);
 
@@ -69,5 +79,5 @@ assert.equal(S.storeLink("dem", T, "wall"), "https://myheliogram.com/?utm_source
 assert.equal(S.storeLink("94", Date.UTC(2026, 0, 2, 3, 4), "sun"), "https://myheliogram.com/?utm_source=sun&d=2026-01-02&t=03:04&wl=94", "zero padded");
 assert.equal(S.storeLink("171", NaN, "sun"), "https://myheliogram.com/?utm_source=sun", "no time: no d, t or wl (wl needs a d)");
 assert.equal(S.storeLink("171", undefined), "https://myheliogram.com/?utm_source=sun");
-assert.equal(S.storeLink("171", S.slotTime({ updated: "2026-10-01T15:20:00Z" }, 140).ms, "sun"), "https://myheliogram.com/?utm_source=sun&d=2026-10-01&t=14:20&wl=171", "built from the scrubber's slot time");
+assert.equal(S.storeLink("171", S.slotTime({ updated: "2026-10-01T15:20:00Z" }, 284).ms, "sun"), "https://myheliogram.com/?utm_source=sun&d=2026-10-01&t=14:20&wl=171", "built from the scrubber's slot time");
 console.log("sun stage: ok");

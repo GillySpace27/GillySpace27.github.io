@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Sun, right now · gilly.space</title>
-<meta name="description" content="Near-real-time images of the Sun from NASA's SDO/AIA, radially normalized with RHE to reveal the faint corona. Updated every 20 minutes, with 48-hour timelapse videos.">
+<meta name="description" content="Near-real-time images of the Sun from NASA's SDO/AIA, radially normalized with RHE to reveal the faint corona. Updated every 20 minutes, with 4-day timelapse videos.">
 <link rel="canonical" href="https://gilly.space/sun.html">
 <script>
   (function () {
@@ -20,7 +20,7 @@
 </script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Sun, right now · gilly.space">
-<meta property="og:description" content="Near-real-time images of the Sun from NASA's SDO/AIA, radially normalized with RHE to reveal the faint corona. Updated every 20 minutes, with 48-hour timelapse videos.">
+<meta property="og:description" content="Near-real-time images of the Sun from NASA's SDO/AIA, radially normalized with RHE to reveal the faint corona. Updated every 20 minutes, with 4-day timelapse videos.">
 <meta property="og:url" content="https://gilly.space/sun.html">
 <meta property="og:image" content="https://the-sun-now.s3.us-east-2.amazonaws.com/1k/rhef_rainbow_1k.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,7 +33,7 @@
 <meta name="theme-color" content="#1a1814" media="(prefers-color-scheme: dark)">
 <meta name="google-site-verification" content="gBmU3RrJO0EJM2ZK92nWp1mKEWWL5MvmJLVxTDAgF-c">
 <!-- /bake -->
-<link rel="stylesheet" href="/assets/site.css?v=202612190828">
+<link rel="stylesheet" href="/assets/site.css?v=202612290317">
 <style>
   .sun-lead { font-size: 1.05rem; color: var(--muted); max-width: 62ch; margin: 0 0 1em; }
   .sun-times { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted);
@@ -109,7 +109,7 @@
       <a href="https://github.com/sunpy/sunkit-image" target="_blank" rel="noopener">RHE</a>
       method to pull the faint corona into view, alongside the LASCO and CCOR-1 coronagraph and
       SDO/HMI views as their mission teams publish them. Tap any image for a full-size still or a
-      48-hour timelapse. <a href="#about-sun">More about these images ↓</a>
+      4-day timelapse. <a href="#about-sun">More about these images ↓</a>
     </p>
 
     <div id="suntimes" class="sun-times" aria-live="polite">
@@ -123,17 +123,17 @@
 
     <!-- The stage is opt-in: it loads nothing until opened, and a #stage=<id>@<slot> link opens it. -->
     <details id="stage-wrap" class="stage-wrap">
-      <summary><span><b>Scrub through the last 48 hours</b><small>One channel at a time, with a time slider and a temperature walk</small></span></summary>
+      <summary><span><b>Scrub through the last 4 days</b><small>One channel at a time, with a time slider and a temperature walk</small></span></summary>
     <section id="stage" class="stage" aria-labelledby="stage-h" aria-busy="true">
-      <h2 id="stage-h" class="stage__h">48 hours, one channel at a time</h2>
-      <p class="stage__lead">Drag the slider to move through the last two days. Pick another channel and the same moment stays on screen.</p>
+      <h2 id="stage-h" class="stage__h">4 days, one channel at a time</h2>
+      <p class="stage__lead">Drag the slider to move through the last four days. Pick another channel and the same moment stays on screen.</p>
       <div class="stage-videos is-loading">
-        <video id="stage-a" muted loop playsinline preload="auto" aria-label="48 hour timelapse, current channel"></video>
+        <video id="stage-a" muted loop playsinline preload="auto" aria-label="4 day timelapse, current channel"></video>
         <video id="stage-b" muted loop playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="stage-controls">
-        <button type="button" id="stage-play" class="sun-retry" aria-pressed="false">Play 48 h</button>
-        <input id="stage-scrub" type="range" min="0" max="143" step="1" value="143" aria-label="Time within the last 48 hours">
+        <button type="button" id="stage-play" class="sun-retry" aria-pressed="false">Play 4 days</button>
+        <input id="stage-scrub" type="range" min="0" max="287" step="1" value="287" aria-label="Time within the last 4 days">
       </div>
       <div id="stage-time" class="stage__time" aria-live="off">Loading</div>
       <div id="stage-info" class="stage__info"></div>
@@ -146,7 +146,7 @@
         <button type="button" id="stage-share-btn" class="ghost">Share this channel</button>
         <button type="button" id="stage-about-btn" class="ghost">About this channel</button>
         <a id="stage-still" target="_blank" rel="noopener" hidden>Still</a>
-        <a id="stage-movie" target="_blank" rel="noopener" download hidden>48 h movie file</a>
+        <a id="stage-movie" target="_blank" rel="noopener" download hidden>4 day movie file</a>
         <a id="stage-print" href="https://myheliogram.com/?utm_source=sun" target="_blank" rel="noopener">Print this moment</a>
       </div>
       <div id="stage-status" class="stage__status" role="status" aria-live="polite"></div>
@@ -182,7 +182,7 @@
       <p>
         A note on what you're seeing: each still is the <b>median of <span id="sun-integration">several</span>
         consecutive exposures</b>, which removes cosmic-ray hits and speckle for a cleaner image.
-        Each <b>timelapse video</b> is the most recent 48 hours, three frames per hour. The
+        Each <b>timelapse video</b> is the most recent 4 days, three frames per hour. The
         <b>Rainbow</b> tile is a false-color composite of several channels; the
         <b>Temperature map</b> is a differential-emission-measure reconstruction whose “T-scan”
         video sweeps through temperature rather than time.
@@ -219,8 +219,8 @@
 </div>
 
 <div data-include="footer"></div>
-<script src="/assets/site.js?v=202612190828"></script>
-<script src="/assets/sun.js?v=202612190828"></script>
+<script src="/assets/site.js?v=202612290317"></script>
+<script src="/assets/sun.js?v=202612290317"></script>
 <script>
   const BUCKET = SunData.BUCKET;
   const PRODUCTS = [
@@ -363,8 +363,8 @@
         ${pillHTML(m.updated)}
         <div class="sun-links">
           <a href="${u(m.img1k, v)}" target="_blank" rel="noopener">Full size</a>
-          <a href="${u(m.video, v)}" target="_blank" rel="noopener" download aria-label="${label}: 48 hour movie file">Movie</a>
-          <button type="button" data-action="open" data-mode="video" data-idx="${idx}">&#9658; 48 h</button>
+          <a href="${u(m.video, v)}" target="_blank" rel="noopener" download aria-label="${label}: 4 day movie file">Movie</a>
+          <button type="button" data-action="open" data-mode="video" data-idx="${idx}">&#9658; 4 days</button>
           <button type="button" class="ghost" data-action="share" data-idx="${idx}" aria-label="Share ${label}">Share</button>
           <button type="button" class="ghost" data-action="info" aria-label="About ${label}">About</button>
           ${id === "dem" ? `<button type="button" class="ghost" data-action="open" data-mode="tscan" data-idx="${idx}">&#9658; T-scan</button>` : ""}
@@ -393,7 +393,7 @@
     }
   }
 
-  // Inline 48 h preview: hover (mouse or pen), keyboard focus, or a 500 ms touch hold.
+  // Inline 4 day preview: hover (mouse or pen), keyboard focus, or a 500 ms touch hold.
   // Never under reduced motion or Save-Data; the video loads only when asked for.
   function startPreview(btn){
     if (REDUCE || SAVE_DATA || btn.querySelector("video")) return;
@@ -462,7 +462,7 @@
     still.hidden = movie.hidden = !m;
     // Print this moment follows the scrubber: the channel and the time on screen (SU-17).
     const st = SunStage.state();
-    document.getElementById("stage-print").href = SunData.storeLink(st.id, m ? SunData.slotTime(m, st.slot).ms : NaN, "sun");
+    document.getElementById("stage-print").href = SunData.storeLink(st.id, m ? SunData.slotTime(m, st.slot, st.slots).ms : NaN, "sun");
     if (!m) return;
     still.href = u(m.img1k, m.updated);
     movie.href = u(m.video, m.updated);
