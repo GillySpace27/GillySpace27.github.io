@@ -165,6 +165,7 @@ Post-merge checklist (Gilly, after the merge to `master` and Pages finishing):
   decision A5). The internal alarm in Sunback is tighter and is not this.
 - The Stage (the large clip with the scrubber and channel strip) keeps the same moment
   when you change channel by aligning the clips' newest-frame times on a 20 minute grid.
+  It reads how many frames a clip holds from the clip's length, so a 48 hour clip still works.
   Per-slot times from the producer (SB-14) are not written yet, so the time label says
   "about". Channel temperatures come from `instruments/AIA.md` in the vault (section 4,
   lines 65-73); change them there first, then in `CHANNELS` and in
@@ -189,8 +190,8 @@ Post-merge checklist (Gilly, after the merge to `master` and Pages finishing):
   one `/s/` link to yourself to see it unfurl.
 - The Share button on each card calls `SunData.share` (native sheet, else clipboard, else
   `execCommand`) and shows a toast with the link.
-- Each card also links its 48 h movie file. The stage has Share this channel, Still and
-  48 h movie file for the channel on show, plus two handoffs: Put it on your desktop
+- Each card also links its 4 day movie file. The stage has Share this channel, Still and
+  4 day movie file for the channel on show, plus two handoffs: Put it on your desktop
   (`/heliogram/`) and Print this Sun (`https://myheliogram.com/?ref=gilly.space`; deep
   links into the store are not verified, so only `?ref`).
 

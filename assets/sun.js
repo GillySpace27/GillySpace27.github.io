@@ -89,9 +89,15 @@
     return "old";
   }
 
-  // Sunback production values: 18 fps timelapse, 144 slots = 48 h on a 20-minute grid.
+  // Sunback production values: 18 fps timelapse, at most 288 slots = 4 days on a 20-minute grid.
+  // A clip can hold fewer (a new product, or the days after the window grew from 48 h), so the
+  // Stage takes each clip's own count from its length (slotsIn) and SLOTS is only the default.
   const FPS = 18;
-  const SLOTS = 144;
+  const SLOTS = 288;
+  function slotsIn(duration) {
+    const n = Math.round(Number(duration) * FPS);
+    return isFinite(n) && n > 0 ? n : SLOTS;
+  }
 
   // "#stage=<id>@<slot>" -> {stage:{id, slot}}; "#<id>" -> {card:id}; anything else -> {}.
   // The caller checks the id against PRODUCTS.
@@ -213,7 +219,7 @@
     return "characteristic log T " + c.logT.map((x) => x.toFixed(1)).join(", ") + (c.logT.length > 1 ? " (multithermal)" : "");
   }
 
-  // Frames sit on a 20-minute grid (three per hour, 144 = 48 h). Until the producer writes
+  // Frames sit on a 20-minute grid (three per hour, 288 = 4 days). Until the producer writes
   // per-slot times (SB-14, not written yet) a slot's time is the newest frame's time minus
   // the grid step times its distance from the end: good to about one step, so exact is false.
   const SLOT_MIN = 20;
@@ -221,36 +227,37 @@
     if (typeof s !== "string" || !s) return NaN;
     return Date.parse(/(Z|[+-]\d\d:?\d\d)$/i.test(s) ? s : s + "Z");
   }
-  function clampSlot(s) { return Math.max(0, Math.min(SLOTS - 1, Math.round(Number(s) || 0))); }
+  // n, nFrom and nTo below are clip slot counts; without one, the full window is assumed.
+  function clampSlot(s, n = SLOTS) { return Math.max(0, Math.min(n - 1, Math.round(Number(s) || 0))); }
   function endMs(m) {
     if (!m) return NaN;
     const t = parseUtc(m.through);
     return isNaN(t) ? parseUtc(m.updated) : t;
   }
-  function slotTime(m, slot) {
-    const s = clampSlot(slot);
+  function slotTime(m, slot, n = SLOTS) {
+    const s = clampSlot(slot, n);
     if (m && Array.isArray(m.times) && typeof m.times[s] === "string") {
       const t = parseUtc(m.times[s]);
       if (!isNaN(t)) return { ms: t, exact: true };
     }
     const e = endMs(m);
-    return { ms: isNaN(e) ? NaN : e - (SLOTS - 1 - s) * SLOT_MIN * 60000, exact: false };
+    return { ms: isNaN(e) ? NaN : e - (n - 1 - s) * SLOT_MIN * 60000, exact: false };
   }
   // The slot of manifest `to` that shows the same moment as `slot` of manifest `from`.
-  function alignSlot(from, to, slot) {
-    const s = clampSlot(slot);
-    const a = slotTime(from, s).ms;
-    if (isNaN(a) || !to) return s;
+  function alignSlot(from, to, slot, nFrom = SLOTS, nTo = SLOTS) {
+    const s = clampSlot(slot, nFrom);
+    const a = slotTime(from, s, nFrom).ms;
+    if (isNaN(a) || !to) return clampSlot(s, nTo);
     if (Array.isArray(to.times) && to.times.length) {
       let best = -1, bestD = Infinity;
       to.times.forEach((x, i) => { const d = Math.abs(parseUtc(x) - a); if (d < bestD) { bestD = d; best = i; } });
-      if (best >= 0 && isFinite(bestD)) return clampSlot(best);
+      if (best >= 0 && isFinite(bestD)) return clampSlot(best, nTo);
     }
     const e = endMs(to);
-    return isNaN(e) ? s : clampSlot(SLOTS - 1 - (e - a) / (SLOT_MIN * 60000));
+    return isNaN(e) ? clampSlot(s, nTo) : clampSlot(nTo - 1 - (e - a) / (SLOT_MIN * 60000), nTo);
   }
   // Middle of the frame, so a seek never lands on the boundary between two frames.
-  function slotVideoTime(slot) { return (clampSlot(slot) + 0.5) / FPS; }
+  function slotVideoTime(slot, n = SLOTS) { return (clampSlot(slot, n) + 0.5) / FPS; }
 
   // Wording for the info dialog, the Cite button and the explainer (WS-17).
   const CITATION = "Gilly & Cranmer 2025, Solar Physics, doi:10.1007/s11207-025-02578-x";
@@ -261,12 +268,12 @@
   window.SunData = {
     CITATION, CHANNEL_SOURCE, RHEF_NOTE, CREDIT,
     BUCKET, u, loadManifest, loadAll, loadCaptureTime, freshness, loadSunIndex,
-    FRESH_OK_MIN, FRESH_STALE_MIN, FPS, SLOTS, parseHash,
+    FRESH_OK_MIN, FRESH_STALE_MIN, FPS, SLOTS, slotsIn, parseHash,
     CHANNELS, CHANNEL_ORDER, SLOT_MIN, stageIds, tempText, slotTime, alignSlot, slotVideoTime,
     share, shareUrl, storeLink, STORE_HOST,
   };
 
-  // ---- The Stage: one large 48 hour clip, a 144 step scrubber, a channel strip (WS-15) ----
+  // ---- The Stage: one large 4 day clip, a scrubber with one step per frame, a channel strip (WS-15) ----
   // Two stacked <video> layers: the next channel loads and seeks to the same moment in the
   // hidden layer, then fades in over the old one (a plain cut under reduced motion).
   // DOM comes from sun.html; this code never runs at load, only when init() is called.
@@ -278,7 +285,8 @@
     let ids = [], labels = {}, cur = null, slot = SLOTS - 1, front = 0;
     let playing = false, raf = 0, token = 0, walking = false, walkToken = 0, walkTimer = 0, walkWake = null;
     let lazy = false, urlTimer = 0;
-    const manifests = {};
+    const manifests = {}, counts = {};   // counts: slots in each loaded clip
+    const count = () => counts[cur] || SLOTS;
 
     function once(el, ev, ms) {
       return new Promise((resolve, reject) => {
@@ -300,10 +308,12 @@
     function label(id) { return labels[id] || (CHANNELS[id] && CHANNELS[id].wavelength) || id; }
 
     function render() {
+      const n = count();
+      scrub.max = String(n - 1);
       scrub.value = String(slot);
-      const t = slotTime(manifests[cur], slot);
+      const t = slotTime(manifests[cur], slot, n);
       const when = (t.exact || isNaN(t.ms) ? "" : "about ") + fmtTime(t.ms);
-      timeEl.textContent = when + " (slot " + slot + " of " + (SLOTS - 1) + ")";
+      timeEl.textContent = when + " (slot " + slot + " of " + (n - 1) + ")";
       scrub.setAttribute("aria-valuetext", when);
       infoEl.textContent = cur ? label(cur) + ": " + tempText(cur) + (CHANNELS[cur] && CHANNELS[cur].ions ? "; " + CHANNELS[cur].ions : "") : "";
       strip.querySelectorAll(".stage-btn").forEach((b) => {
@@ -311,12 +321,12 @@
         b.classList.toggle("is-active", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      playBtn.textContent = playing ? "Pause" : "Play 48 h";
+      playBtn.textContent = playing ? "Pause" : "Play 4 days";
       playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
       walkBtn.textContent = reduced() ? "Next channel by temperature" : (walking ? "Stop temperature walk" : "Temperature walk");
       walkBtn.setAttribute("aria-pressed", walking ? "true" : "false");
     }
-    function state() { return { id: cur, slot }; }
+    function state() { return { id: cur, slot, slots: count() }; }
     function emit(user) {
       document.dispatchEvent(new CustomEvent("sun:stage", { detail: state() }));
       if (!user) return;
@@ -344,19 +354,22 @@
       root.setAttribute("aria-busy", on ? "true" : "false");
     }
     function seekTo(v, s) {
-      let t = slotVideoTime(s);
+      let t = slotVideoTime(s, slotsIn(v.duration));
       if (isFinite(v.duration) && v.duration > 0) t = Math.min(t, Math.max(0, v.duration - 0.001));
       v.currentTime = t;
     }
 
-    // Load channel `id` into the hidden layer at `target`, then bring it to the front.
-    async function bringToFront(m, id, target, my) {
+    // Load channel `id` into the hidden layer, then bring it to the front at the slot `pick(n)`
+    // names once the clip's slot count n is known.
+    async function bringToFront(m, id, pick, my) {
       const back = layers[1 - front];
       back.pause();
       back.src = u(m.video, m.updated);
       back.load();
       await once(back, "loadedmetadata", LOAD_MS);
       if (my !== token) return false;
+      counts[id] = slotsIn(back.duration);
+      const target = pick(counts[id]);
       const seeked = once(back, "seeked", SEEK_MS);
       seekTo(back, target);
       await seeked;
@@ -381,14 +394,15 @@
       try {
         const m = await loadManifest(id);
         manifests[id] = m;
-        const target = cur && manifests[cur] ? alignSlot(manifests[cur], m, slot) : clampSlot(opts.slot == null ? slot : opts.slot);
+        const before = cur && manifests[cur], nBefore = count(), at = slot;
+        const pick = (n) => (before ? alignSlot(before, m, at, nBefore, n) : clampSlot(opts.slot == null ? at : opts.slot, n));
         if (lazy && !opts.force) {
           // Save-Data: show the still, load the clip only when asked.
           layers[front].poster = u(m.img1k, m.updated);
           layers[front].removeAttribute("src");
           layers[front].classList.add("is-front");
-          cur = id; slot = target;
-        } else if (!(await bringToFront(m, id, target, my))) {
+          slot = pick(counts[id] || SLOTS); cur = id;
+        } else if (!(await bringToFront(m, id, pick, my))) {
           return state();
         }
         render();
@@ -403,7 +417,7 @@
 
     function seek(s, opts) {
       opts = opts || {};
-      slot = clampSlot(s);
+      slot = clampSlot(s, count());
       if (lazy && !opts.silent) { activate(); return state(); }
       const v = layers[front];
       if (v.getAttribute("src")) seekTo(v, slot);
@@ -421,7 +435,7 @@
     function tick() {
       if (!playing) return;
       const v = layers[front];
-      const s = Math.min(SLOTS - 1, Math.floor(v.currentTime * FPS));
+      const s = Math.min(count() - 1, Math.floor(v.currentTime * FPS));
       if (s !== slot) { slot = s; render(); }
       raf = requestAnimationFrame(tick);
     }
