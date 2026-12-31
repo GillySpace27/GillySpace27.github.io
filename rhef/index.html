@@ -44,7 +44,7 @@
 .rhef-tabs__list [role="tab"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .product .rhef-h { margin: 2.6rem auto .6rem; font-size: 1.25rem; }
 .product .rhef-prose { margin: 0 auto 1rem; max-width: 32rem; text-align: left; }
-.rhef-movie { margin: 1rem auto 0; max-width: 30rem; }
+.rhef-movie { margin: 1rem auto 0; max-width: 44rem; }
 .rhef-movie video { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #000; }
 .rhef-movie figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); text-align: left; }
 .rhef-table-wrap { max-width: 44rem; margin: 0 auto; overflow-x: auto; }
@@ -108,15 +108,15 @@ rhef(sunpy.map.Map("aia_171.fits")).peek()</code></pre>
      its rank among the values in its ring. A faint ring and a bright ring then both span the whole
      range from dark to light.</p>
   <figure class="rhef-movie">
-    <video controls preload="none" playsinline width="480" height="480"
-           poster="/assets/sw/rhef-unroll-poster.jpg"
+    <video controls preload="none" playsinline width="1280" height="720"
+           poster="/assets/sw/rhef-agu26-poster.jpg"
            aria-describedby="rhef-movie-cap">
-      <source src="/assets/sw/rhef-unroll.mp4" type="video/mp4">
+      <source src="/agu26/media/slides/slides-rhef-unwrap-aia171-swipe.mp4" type="video/mp4">
     </video>
-    <figcaption id="rhef-movie-cap">A teaching visual, not a figure from the paper: a synthetic Sun is
-      unrolled so each row is one ring, every row is ranked, and the strip rolls back up. The rings
-      are equal width and the Upsilon curve is off. Nothing plays until you press play. Made with
-      <code>tools/make_rhef_unroll.py</code>.</figcaption>
+    <figcaption id="rhef-movie-cap">From Gilly's AGU 2026 talk, not a figure from the paper: an SDO/AIA
+      171 Å image from 2012-08-31 is unwrapped so each ring becomes one row, every row is ranked, and
+      the rows wrap back up. It ends with a swipe between no filter and RHEF. On a phone, go full
+      screen to read the labels.</figcaption>
   </figure>
 
   <h2 class="rhef-h">Every implementation</h2>
