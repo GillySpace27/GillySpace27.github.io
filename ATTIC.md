@@ -17,6 +17,7 @@ is a later, separate step; removing one is never an agent's step.
 | `README.txt` | HTML5 UP template readme | template history; named in `archive/index.html:85` | `README.md` | 2026-10-02 |
 | `assets/css/font-awesome.min.css` | Font Awesome 4.6.3 stylesheet (webfont files in `assets/fonts/`) | no live page links it since the icon sprite; `assets/fonts/fontawesome-webfont.svg` stays because `tools/build_icons.py` reads it | `assets/icons.svg` | 2026-10-02 |
 | `assets/css/academicons.min.css` | Academicons 1.8.6 stylesheet (webfont files in `assets/fonts/`) | linked only by the archived `shineVideo.html` since the icon sprite; `assets/fonts/academicons.svg` stays because `tools/build_icons.py` reads it | `assets/icons.svg` | 2026-10-02 |
+| `assets/sw/rhef-unroll.mp4`, `assets/sw/rhef-unroll-poster.jpg` | black and white teaching clip of RHEF on a synthetic Sun, and its poster; `tools/make_rhef_unroll.py` makes both and stays | Gilly asked for the animation from his AGU 2026 talk in its place on `/rhef/` | `agu26/media/slides/slides-rhef-unwrap-aia171-swipe.mp4`, `assets/sw/rhef-agu26-poster.jpg` | 2026-12-30 |
 
 ## Branches and worktrees
 

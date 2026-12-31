@@ -60,7 +60,8 @@ class RhefPageTest(unittest.TestCase):
         self.assertTrue((ROOT / v["poster"].lstrip("/")).is_file())
         srcs = [a["src"] for t, a in self.tags if t == "source"]
         self.assertTrue(srcs and all((ROOT / s.lstrip("/")).is_file() for s in srcs))
-        self.assertIn("synthetic", self.text)
+        self.assertIn("AGU 2026 talk", self.text)
+        self.assertNotIn("synthetic", self.text)  # the AGU clip shows a real AIA image
         self.assertIn("not a figure from the paper", self.text)
 
     def test_bibtex_names_the_published_paper(self):
