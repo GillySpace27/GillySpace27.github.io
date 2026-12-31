@@ -33,7 +33,7 @@
 <meta name="theme-color" content="#1a1814" media="(prefers-color-scheme: dark)">
 <meta name="google-site-verification" content="gBmU3RrJO0EJM2ZK92nWp1mKEWWL5MvmJLVxTDAgF-c">
 <!-- /bake -->
-<link rel="stylesheet" href="/assets/site.css?v=202612290317">
+<link rel="stylesheet" href="/assets/site.css?v=202612310511">
 <style>
   .sun-lead { font-size: 1.05rem; color: var(--muted); max-width: 62ch; margin: 0 0 1em; }
   .sun-times { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted);
@@ -105,9 +105,10 @@
     <p class="eyebrow">Live · updates every 20 minutes</p>
     <h1>The Sun, right now</h1>
     <p class="sun-lead">
-      Near-real-time views of the Sun from NASA's SDO/AIA, radially normalized with my
+      Near-real-time views of the Sun from NASA's SDO/AIA and the SOHO/LASCO coronagraphs,
+      radially normalized with my
       <a href="https://github.com/sunpy/sunkit-image" target="_blank" rel="noopener">RHE</a>
-      method to pull the faint corona into view, alongside the LASCO and CCOR-1 coronagraph and
+      method to pull the faint corona into view, alongside the CCOR-1 coronagraph and
       SDO/HMI views as their mission teams publish them. Tap any image for a full-size still or a
       4-day timelapse. <a href="#about-sun">More about these images ↓</a>
     </p>
@@ -180,7 +181,7 @@
         <a href="https://myheliogram.com/?ref=gilly.space" target="_blank" rel="noopener">My Heliogram store</a>.
       </p>
       <p>
-        A note on what you're seeing: each still is the <b>median of <span id="sun-integration">several</span>
+        A note on what you're seeing: each AIA still is the <b>median of <span id="sun-integration">several</span>
         consecutive exposures</b>, which removes cosmic-ray hits and speckle for a cleaner image.
         Each <b>timelapse video</b> is the most recent 4 days, three frames per hour. The
         <b>Rainbow</b> tile is a false-color composite of several channels; the
@@ -188,8 +189,11 @@
         video sweeps through temperature rather than time.
       </p>
       <p>
-        Imagery courtesy of NASA/SDO and the AIA science team. The LASCO, CCOR-1 and HMI cards are
-        the mission teams' own quick-look images, shown unprocessed; each card's About button names
+        Imagery courtesy of NASA/SDO and the AIA science team. The two LASCO cards start from the
+        mission's FITS files: each still is one exposure, divided by a background from the last two
+        weeks, turned solar north up and shown with RHE. When no exposure from the last six hours
+        can be used, the mission team's own quick-look JPEG stands in. The CCOR-1 and HMI cards are
+        their mission teams' own quick-look images, shown unprocessed. Each card's About button names
         its source and credit. For the AIA cards it also says which ions and temperatures a channel
         shows, with a button to copy the citation;
         <a href="/sun-explainer.html">the twelve AIA cards are on one printable page</a>.
@@ -219,8 +223,8 @@
 </div>
 
 <div data-include="footer"></div>
-<script src="/assets/site.js?v=202612290317"></script>
-<script src="/assets/sun.js?v=202612290317"></script>
+<script src="/assets/site.js?v=202612310511"></script>
+<script src="/assets/sun.js?v=202612310511"></script>
 <script>
   const BUCKET = SunData.BUCKET;
   const PRODUCTS = [
@@ -503,7 +507,7 @@
     src.href = SunData.CHANNEL_SOURCE; src.target = "_blank"; src.rel = "noopener"; src.textContent = "AIA instrument page";
     if (c && c.logT.length) { const dt = document.createElement("dt"), dd = document.createElement("dd");
                               dt.textContent = "Source"; dd.append(src); dl.append(dt, dd); }
-    document.getElementById("sun-info-note").textContent = c && c.credit
+    document.getElementById("sun-info-note").textContent = c && c.how ? c.how : c && c.credit
       ? "Shown as the mission team publishes it: no RHEF and no other processing." : SunData.RHEF_NOTE;
     document.getElementById("sun-info-credit").textContent = (c && c.credit) || "Imagery courtesy of NASA/SDO and the AIA science team.";
     const dlg = document.getElementById("sun-info");
