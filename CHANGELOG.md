@@ -5,6 +5,11 @@ Notable changes to gilly.space, newest first, by commit date. Full history:
 
 ## Unreleased
 
+- Sun pizza on the Sun page (`assets/sun-pizza.js`): one Sun in slices, one AIA channel per slice, with
+  the spin, the cut, labels, a date and time stamp, and saving as a picture, a spinning loop or the
+  4 days. It appears once sunback publishes its joined movie (`manifest/joined.json`); until then the
+  4 day viewer is as it was. Old `#stage=` links keep working, and the coronagraph, HMI and composite
+  movies stay in the old viewer, one button away.
 - The Sun page says how the LASCO C2 and C3 cards are made now that sunback draws them from
   FITS with RHEF (live since 2026-12-30): the lead, the note under the grid and the two About
   panels, with the mission's JPEG named as the backup. "Median of 5 exposures" now says AIA.

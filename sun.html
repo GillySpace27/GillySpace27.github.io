@@ -33,7 +33,7 @@
 <meta name="theme-color" content="#1a1814" media="(prefers-color-scheme: dark)">
 <meta name="google-site-verification" content="gBmU3RrJO0EJM2ZK92nWp1mKEWWL5MvmJLVxTDAgF-c">
 <!-- /bake -->
-<link rel="stylesheet" href="/assets/site.css?v=202612310511">
+<link rel="stylesheet" href="/assets/site.css?v=202612310515">
 <style>
   .sun-lead { font-size: 1.05rem; color: var(--muted); max-width: 62ch; margin: 0 0 1em; }
   .sun-times { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted);
@@ -122,11 +122,61 @@
       <a href="https://myheliogram.com/?ref=gilly.space" target="_blank" rel="noopener">Print this Sun</a>
     </p>
 
-    <!-- The stage is opt-in: it loads nothing until opened, and a #stage=<id>@<slot> link opens it. -->
+    <!-- The viewer is opt-in: it loads no movie until opened. With sunback's joined movie it is the sun pizza
+         (#pizza=<ids>@<slot>), and the stage shows the other products; without it, the stage shows them all.
+         A #stage=<id>@<slot> link opens whichever holds that channel. -->
     <details id="stage-wrap" class="stage-wrap">
-      <summary><span><b>Scrub through the last 4 days</b><small>One channel at a time, with a time slider and a temperature walk</small></span></summary>
+      <summary><span><b id="stage-title">Scrub through the last 4 days</b><small id="stage-sub">One channel at a time, with a time slider and a temperature walk</small></span></summary>
+    <section id="pizza" class="stage" aria-labelledby="pizza-h" hidden>
+      <h2 id="pizza-h" class="stage__h">Sun pizza</h2>
+      <p class="stage__lead">One Sun, one wavelength per slice, over the last four days. Pick your slices, set how fast the cut turns, and save a picture or a movie.</p>
+      <div class="pizza-sun">
+        <video id="pizza-film" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <canvas id="pizza-canvas" width="1024" height="1024" role="img" aria-label="The Sun in slices"></canvas>
+        <div id="pizza-loading" class="pizza-loading" role="status">Loading the Sun</div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" id="pizza-play" class="sun-retry" aria-pressed="false">Play 4 days</button>
+        <input id="pizza-slot" type="range" min="0" max="287" step="1" value="287" aria-label="Time within the last 4 days">
+      </div>
+      <div id="pizza-time" class="stage__time"></div>
+      <div id="pizza-info" class="stage__info"></div>
+      <div id="pizza-picks" class="stage-strip" role="group" aria-label="Slices, coolest first"></div>
+      <div class="pizza-knobs">
+        <div class="pizza-row">
+          <button type="button" id="pizza-spin" class="sun-retry" aria-pressed="false">Spin</button>
+          <button type="button" id="pizza-flip" class="sun-retry">Turn clockwise</button>
+        </div>
+        <label>Speed <input id="pizza-speed" type="range" min="2" max="180" step="1" value="20"><output id="pizza-speed-out"></output></label>
+        <label>Angle <input id="pizza-turn" type="range" min="0" max="359" step="1" value="0"><output id="pizza-turn-out"></output></label>
+        <label>Repeat <input id="pizza-cut" type="range" min="1" max="8" step="1" value="1"><output id="pizza-cut-out"></output></label>
+        <label>Line <input id="pizza-line" type="range" min="0" max="16" step="1" value="3"><output id="pizza-line-out"></output></label>
+        <div class="pizza-row">
+          <label>Labels <select id="pizza-labels"><option value="every">Every slice</option><option value="first">Once each</option><option value="off">Off</option></select></label>
+          <label><input id="pizza-stamp" type="checkbox"> Date and time on the picture</label>
+        </div>
+      </div>
+      <div class="sun-links stage-share">
+        <button type="button" id="pizza-png">Save a picture</button>
+        <button type="button" id="pizza-loop">Save a spinning loop</button>
+        <button type="button" id="pizza-days">Save the 4 days</button>
+        <button type="button" id="pizza-stop" class="ghost" hidden>Stop</button>
+        <a id="pizza-file" hidden>Save</a>
+      </div>
+      <div id="pizza-status" class="stage__status" role="status" aria-live="polite"></div>
+      <div class="sun-links">
+        <button type="button" id="pizza-share-btn" class="ghost">Share this pizza</button>
+        <button type="button" id="pizza-about-btn" class="ghost" hidden>About this channel</button>
+        <a id="pizza-still" target="_blank" rel="noopener" hidden>Still</a>
+        <a id="pizza-movie" target="_blank" rel="noopener" download hidden>4 day movie file</a>
+        <a id="pizza-print" href="https://myheliogram.com/?utm_source=sun" target="_blank" rel="noopener">Print this moment</a>
+        <button type="button" id="pizza-others" class="ghost">Coronagraphs, HMI and composites</button>
+      </div>
+      <p class="stage__note">Left and right arrow keys move in time, with Shift for 4 hours. The nine AIA channels are shown with RHEF: a visualization, not a calibrated radiance.</p>
+    </section>
     <section id="stage" class="stage" aria-labelledby="stage-h" aria-busy="true">
       <h2 id="stage-h" class="stage__h">4 days, one channel at a time</h2>
+      <p id="stage-back" class="sun-links" hidden><button type="button" id="stage-back-btn" class="ghost">Back to the sun pizza</button></p>
       <p class="stage__lead">Drag the slider to move through the last four days. Pick another channel and the same moment stays on screen.</p>
       <div class="stage-videos is-loading">
         <video id="stage-a" muted loop playsinline preload="auto" aria-label="4 day timelapse, current channel"></video>
@@ -223,8 +273,9 @@
 </div>
 
 <div data-include="footer"></div>
-<script src="/assets/site.js?v=202612310511"></script>
-<script src="/assets/sun.js?v=202612310511"></script>
+<script src="/assets/site.js?v=202612310515"></script>
+<script src="/assets/sun.js?v=202612310515"></script>
+<script src="/assets/sun-pizza.js?v=202612310515"></script>
 <script>
   const BUCKET = SunData.BUCKET;
   const PRODUCTS = [
@@ -478,6 +529,27 @@
     if (p) shareCard(null, p);
   });
 
+  // The pizza's Share, About, Still, Movie and Print. The middle three are about one channel, so they show for one slice.
+  const PIZZA = SunPizza.createViewer();
+  function syncPizzaLinks(){
+    const at = PIZZA.state(), one = at.pick.length === 1 ? at.pick[0] : "", m = one && MANIFESTS[one];
+    document.getElementById("pizza-about-btn").hidden = !one;
+    const still = document.getElementById("pizza-still"), movie = document.getElementById("pizza-movie");
+    still.hidden = movie.hidden = !m;
+    if (m) { still.href = u(m.img1k, m.updated); movie.href = u(m.video, m.updated); }
+    document.getElementById("pizza-print").href = SunData.storeLink(one, at.ms, "sun");
+  }
+  document.addEventListener("sun:pizza", syncPizzaLinks);
+  document.addEventListener("sun:card", syncPizzaLinks);
+  document.getElementById("pizza-about-btn").addEventListener("click", () => openInfo(PIZZA.state().pick[0]));
+  document.getElementById("pizza-share-btn").addEventListener("click", async () => {
+    const url = "https://gilly.space/sun.html" + PIZZA.link();
+    const r = await SunData.share({ title: "Sun pizza", url });
+    if (r === "shared") toast("Shared");
+    else if (r === "copied") toast("Link copied");
+    else if (r === "failed") toast("Could not copy. The link is " + url);
+  });
+
   // A link to /sun.html#<id> (or /s/<id>/, which redirects to it) scrolls to that card and marks it.
   let hlTimer = 0;
   function highlightFromHash(){
@@ -550,18 +622,58 @@
     const cards = PRODUCTS.map(p => grid.appendChild(renderSkeleton(p)));
     const labels = {};
     PRODUCTS.forEach(p => { labels[p[0]] = p[1]; });
-    // The stage starts on first open, so the page's first load is just the grid.
-    const stageWrap = document.getElementById("stage-wrap");
-    let stageOn = false;
-    const startStage = () => {
+    // The viewer starts on first open, so the page's first load is the grid and one small manifest.
+    const stageWrap = document.getElementById("stage-wrap"), stageBox = document.getElementById("stage");
+    const pizzaBox = document.getElementById("pizza"), joined = SunPizza.load();
+    let viewerOn = false, stageOn = false, pizzaOn = false, pizzaFailed = false;
+    const startStage = (ids) => {            // with the pizza on the page, the stage holds only what the pizza does not
+      pizzaBox.hidden = true; stageBox.hidden = false;
+      if (pizzaOn) PIZZA.pause();
       if (stageOn) return;
       stageOn = true;
-      SunStage.init(document.getElementById("stage"), SunData.stageIds(PRODUCTS.map(p => p[0])), labels);
+      SunStage.init(stageBox, SunData.stageIds(ids), labels);
     };
-    const stageFromHash = () => { if (SunData.parseHash(location.hash).stage) { stageWrap.open = true; startStage(); } };
-    stageWrap.addEventListener("toggle", () => { if (stageWrap.open) startStage(); });
-    window.addEventListener("hashchange", stageFromHash);
-    stageFromHash();
+    async function openViewer(others){
+      const all = PRODUCTS.map(p => p[0]), j = pizzaFailed ? null : await joined;
+      if (!j) { startStage(all); return; }
+      const rest = all.filter(id => !j.ids.includes(id));
+      const old = SunData.parseHash(location.hash).stage;
+      document.getElementById("stage-back").hidden = false;
+      document.querySelector("#stage .stage-walk").hidden = true;      // the walk is through the nine channels in the pizza
+      if (others === true || (old && rest.includes(old.id))) { startStage(rest); return; }
+      const link = SunPizza.parseLink(location.hash, j.ids) || (old && j.ids.includes(old.id) ? { pick: [old.id], slot: old.slot, spin: 0 } : null);
+      stageBox.hidden = true; pizzaBox.hidden = false;
+      if (stageOn) SunStage.pause();
+      if (pizzaOn) { if (link) PIZZA.apply(link); return; }
+      pizzaOn = true;
+      try { await PIZZA.init(pizzaBox, j, labels, link); }
+      catch (err) {                          // the joined movie did not play here: the stage still shows every channel
+        pizzaFailed = true;
+        document.getElementById("stage-back").hidden = true;
+        document.querySelector("#stage .stage-walk").hidden = false;
+        startStage(all);
+      }
+    }
+    joined.then(j => {
+      if (!j) return;
+      document.getElementById("stage-title").textContent = "Sun pizza: the last 4 days";
+      document.getElementById("stage-sub").textContent = "Slice the Sun by wavelength, spin it, and save a picture or a movie";
+    });
+    const viewerFromHash = () => {
+      if (!SunData.parseHash(location.hash).stage && !/^#pizza=/.test(location.hash)) return;
+      viewerOn = true; stageWrap.open = true; openViewer();
+    };
+    stageWrap.addEventListener("toggle", () => {
+      if (!stageWrap.open) { if (pizzaOn) PIZZA.pause(); if (stageOn) SunStage.pause(); return; }
+      if (!viewerOn) { viewerOn = true; openViewer(); }
+    });
+    document.getElementById("pizza-others").addEventListener("click", () => openViewer(true));
+    document.getElementById("stage-back-btn").addEventListener("click", () => {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (err) { /* the address just stays */ }
+      openViewer();
+    });
+    window.addEventListener("hashchange", viewerFromHash);
+    viewerFromHash();
     grid.addEventListener("click", onGridClick);
     window.addEventListener("hashchange", highlightFromHash);
     wirePreviews(grid);
