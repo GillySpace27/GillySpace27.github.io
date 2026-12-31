@@ -10,6 +10,9 @@ Notable changes to gilly.space, newest first, by commit date. Full history:
   4 days. It appears once sunback publishes its joined movie (`manifest/joined.json`); until then the
   4 day viewer is as it was. Old `#stage=` links keep working, and the coronagraph, HMI and composite
   movies stay in the old viewer, one button away.
+- The RHEF page's "How it works" animation is now the one from Gilly's AGU 2026 talk
+  (SDO/AIA 171 Å, unwrap, rank, wrap back up, then a swipe), in place of the black and
+  white synthetic Sun. The old clip, its poster and its tool stay in place (`ATTIC.md`).
 - The Sun page, the wall and the pages that describe them say 4 days instead of 48 hours,
   and the Stage reads each clip's own length, so it is right for 48 hour, growing and
   4 day clips. The movies started growing on 2026-12-28 and reach 4 days on 2026-12-30.
