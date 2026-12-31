@@ -10,6 +10,9 @@ Notable changes to gilly.space, newest first, by commit date. Full history:
   4 days. It appears once sunback publishes its joined movie (`manifest/joined.json`); until then the
   4 day viewer is as it was. Old `#stage=` links keep working, and the coronagraph, HMI and composite
   movies stay in the old viewer, one button away.
+- The Sun page says how the LASCO C2 and C3 cards are made now that sunback draws them from
+  FITS with RHEF (live since 2026-12-30): the lead, the note under the grid and the two About
+  panels, with the mission's JPEG named as the backup. "Median of 5 exposures" now says AIA.
 - The RHEF page's "How it works" animation is now the one from Gilly's AGU 2026 talk
   (SDO/AIA 171 Å, unwrap, rank, wrap back up, then a swipe), in place of the black and
   white synthetic Sun. The old clip, its poster and its tool stay in place (`ATTIC.md`).
