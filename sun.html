@@ -33,7 +33,7 @@
 <meta name="theme-color" content="#1a1814" media="(prefers-color-scheme: dark)">
 <meta name="google-site-verification" content="gBmU3RrJO0EJM2ZK92nWp1mKEWWL5MvmJLVxTDAgF-c">
 <!-- /bake -->
-<link rel="stylesheet" href="/assets/site.css?v=202612310515">
+<link rel="stylesheet" href="/assets/site.css?v=202612312052">
 <style>
   .sun-lead { font-size: 1.05rem; color: var(--muted); max-width: 62ch; margin: 0 0 1em; }
   .sun-times { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted);
@@ -273,9 +273,9 @@
 </div>
 
 <div data-include="footer"></div>
-<script src="/assets/site.js?v=202612310515"></script>
-<script src="/assets/sun.js?v=202612310515"></script>
-<script src="/assets/sun-pizza.js?v=202612310515"></script>
+<script src="/assets/site.js?v=202612312052"></script>
+<script src="/assets/sun.js?v=202612312052"></script>
+<script src="/assets/sun-pizza.js?v=202612312052"></script>
 <script>
   const BUCKET = SunData.BUCKET;
   const PRODUCTS = [
@@ -635,6 +635,7 @@
     };
     async function openViewer(others){
       const all = PRODUCTS.map(p => p[0]), j = pizzaFailed ? null : await joined;
+      if (!stageWrap.open) { viewerOn = false; return; }               // closed again before anything had loaded
       if (!j) { startStage(all); return; }
       const rest = all.filter(id => !j.ids.includes(id));
       const old = SunData.parseHash(location.hash).stage;

@@ -5,6 +5,9 @@ Notable changes to gilly.space, newest first, by commit date. Full history:
 
 ## Unreleased
 
+- Sun pizza fixes: a stopped pizza is shared stopped, a slow spin keeps its speed in the saved 4 days,
+  a second save waits until the first has put the movie back, closing the viewer during a save keeps
+  it paused, and the page falls back to the old viewer if the bucket does not answer in 10 seconds.
 - Sun pizza on the Sun page (`assets/sun-pizza.js`): one Sun in slices, one AIA channel per slice, with
   the spin, the cut, labels, a date and time stamp, and saving as a picture, a spinning loop or the
   4 days. It appears once sunback publishes its joined movie (`manifest/joined.json`); until then the

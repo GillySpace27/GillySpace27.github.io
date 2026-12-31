@@ -66,12 +66,13 @@
 
   /* The frames of a saved movie, [{slot, turn}] at fps. The Sun standing still: one exact loop, the last frame one step
      short of the first, so the file repeats without a repeated frame. The Sun moving: every slot once and a whole number
-     of loops, so the cut comes back to its start; the Sun itself jumps from now to the oldest frame. */
+     of loops, so the cut comes back to its start (a spin too slow for half a loop keeps its own speed); the Sun itself
+     jumps from now to the oldest frame. */
   function plan(o) {
     const loop = 360 / (o.pick.length > 1 ? o.cut : 1), sign = o.spin < 0 ? -1 : 1, v = Math.abs(o.spin);
     if (o.moving) {
-      const turns = v ? Math.max(1, Math.round(v * o.slots / o.fps / loop)) : 0;
-      return { fps: o.fps, frames: Array.from({ length: o.slots }, (_, i) => ({ slot: i, turn: o.turn + sign * turns * loop * i / o.slots })) };
+      const turns = v ? v * o.slots / o.fps / loop : 0, whole = Math.round(turns) || turns;
+      return { fps: o.fps, frames: Array.from({ length: o.slots }, (_, i) => ({ slot: i, turn: o.turn + sign * whole * loop * i / o.slots })) };
     }
     const n = v ? Math.min(3600, Math.max(2, Math.round(loop / v * 30))) : 2;
     return { fps: 30, frames: Array.from({ length: n }, (_, i) => ({ slot: o.slot, turn: o.turn + (v ? sign * loop * i / n : 0) })) };
@@ -100,7 +101,7 @@
 
   // A manifest this page can draw from, or null.
   function usable(j) {
-    const ok = j && typeof j.video_v === "string" && Array.isArray(j.ids) && j.ids.length > 0 && !isNaN(Date.parse(j.through)) &&
+    const ok = j && typeof j.video_v === "string" && Array.isArray(j.ids) && j.ids.length > 0 && new Set(j.ids).size === j.ids.length && !isNaN(Date.parse(j.through)) &&
       ["slots", "fps", "cadence_s", "cols", "tile"].every((k) => Number.isInteger(j[k]) && j[k] > 0) && j.slots > 1;
     return ok ? j : null;
   }
@@ -135,10 +136,14 @@
     return [ftyp, moov(head), u32(size + 8), enc("mdat"), ...samples.map((s) => s.data)];
   }
 
-  // The joined movie's manifest, or null when there is none (it is switched on in sunback, separately) or it is unusable.
+  // The joined movie's manifest, or null when there is none (it is switched on in sunback, separately), it is unusable
+  // or it takes too long: the page waits for this before it opens either viewer.
   let loading = null;
   function load() {
-    if (!loading) loading = fetch(SunData.u("manifest/joined.json"), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(usable).catch(() => null);
+    if (!loading) loading = Promise.race([
+      fetch(SunData.u("manifest/joined.json"), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(usable).catch(() => null),
+      new Promise((ok) => setTimeout(ok, 10000, null)),
+    ]);
     return loading;
   }
 
@@ -149,6 +154,7 @@
     let j = null, names = {}, el = {}, g = null, film = null, ready = false, busy = null, raf = 0, last = 0, urlTimer = 0, blobUrl = "";
 
     const opts = (turn = S.turn, slot = S.slot) => ({ size: SIZE, pick: S.pick, cut: S.cut, turn, line: S.line, labels: S.labels, names, stamp: S.stamp ? stampLines(slotMs(j, slot)) : null });
+    const link = () => makeLink({ ...S, spin: S.spinning ? S.spin : 0 });   // a stopped pizza is shared stopped
     const paint = () => { if (ready) draw(g, film, j, opts()); };
     const say = (t) => { el.status.textContent = t; };
     const state = () => ({ pick: S.pick.slice(), slot: S.slot, slots: j ? j.slots : 0, spin: S.spin, cut: S.cut, turn: S.turn, ms: j ? slotMs(j, S.slot) : NaN });
@@ -168,7 +174,7 @@
       document.dispatchEvent(new CustomEvent("sun:pizza", { detail: state() }));
       if (!user) return;
       clearTimeout(urlTimer);
-      urlTimer = setTimeout(() => { try { history.replaceState(null, "", makeLink(S)); } catch (e) { /* history blocked: the link just does not update */ } }, 150);
+      urlTimer = setTimeout(() => { try { history.replaceState(null, "", link()); } catch (e) { /* history blocked: the link just does not update */ } }, 150);
     }
     function ticks() {
       const t = Math.round(wrap(S.turn)) % 360, ms = slotMs(j, S.slot);
@@ -263,20 +269,22 @@
         chunk.copyTo(d); samples.push({ data: d, key: chunk.type === "key" });
         if (x) avcC = ArrayBuffer.isView(x) ? new Uint8Array(x.buffer, x.byteOffset, x.byteLength).slice() : new Uint8Array(x).slice();
       } });
-      enc.configure(conf);
-      for (let i = 0; i < job.frames.length; i++) {
-        const f = job.frames[i];
-        if (busy.stop) { enc.close(); return null; }
+      try {
+        enc.configure(conf);
+        for (let i = 0; i < job.frames.length; i++) {
+          const f = job.frames[i];
+          if (busy.stop) return null;
+          if (broke) throw broke;
+          if (f.slot !== at) { await goTo(f.slot); at = f.slot; }
+          draw(g, film, j, opts(f.turn, f.slot));
+          const v = new VideoFrame(el.canvas, { timestamp: Math.round(i * 1e6 / job.fps), duration: Math.round(1e6 / job.fps) });
+          enc.encode(v, { keyFrame: i % 60 === 0 }); v.close();
+          while (enc.encodeQueueSize > 4 && !broke) await new Promise((r) => setTimeout(r, 4));
+          if (i % 6 === 0) { say("Making the movie: " + Math.round(100 * i / job.frames.length) + "%"); await new Promise((r) => setTimeout(r)); }
+        }
+        await enc.flush();
         if (broke) throw broke;
-        if (f.slot !== at) { await goTo(f.slot); at = f.slot; }
-        draw(g, film, j, opts(f.turn, f.slot));
-        const v = new VideoFrame(el.canvas, { timestamp: Math.round(i * 1e6 / job.fps), duration: Math.round(1e6 / job.fps) });
-        enc.encode(v, { keyFrame: i % 60 === 0 }); v.close();
-        while (enc.encodeQueueSize > 4 && !broke) await new Promise((r) => setTimeout(r, 4));
-        if (i % 6 === 0) { say("Making the movie: " + Math.round(100 * i / job.frames.length) + "%"); await new Promise((r) => setTimeout(r)); }
-      }
-      await enc.flush(); enc.close();
-      if (broke) throw broke;
+      } finally { if (enc.state !== "closed") enc.close(); }
       if (!avcC) throw new Error("this browser left out the movie's header");
       return new Blob(mp4(samples, avcC, SIZE, SIZE, job.fps), { type: "video/mp4" });
     }
@@ -288,14 +296,16 @@
       const done = new Promise((ok) => { rec.onstop = ok; }), n = job.frames.length, first = job.frames[0], moving = job.frames[1].slot !== first.slot;
       await goTo(first.slot); draw(g, film, j, opts(first.turn, first.slot));
       rec.start(500);
-      if (moving) await film.play();
-      const t0 = performance.now();
-      await new Promise((ok) => { const step = () => {
-        const i = Math.floor((performance.now() - t0) / 1000 * job.fps);
-        if (i >= n || busy.stop) { ok(); return; }
-        draw(g, film, j, opts(job.frames[i].turn, moving ? Math.min(j.slots - 1, Math.floor(film.currentTime * j.fps)) : first.slot));
-        say("Recording: " + Math.round(100 * i / n) + "%"); requestAnimationFrame(step); }; step(); });
-      film.pause(); rec.stop(); await done;
+      try {
+        if (moving) await film.play();
+        const t0 = performance.now();
+        await new Promise((ok) => { const step = () => {
+          const i = Math.floor((performance.now() - t0) / 1000 * job.fps);
+          if (i >= n || busy.stop) { ok(); return; }
+          draw(g, film, j, opts(job.frames[i].turn, moving ? Math.min(j.slots - 1, Math.floor(film.currentTime * j.fps)) : first.slot));
+          say("Recording: " + Math.round(100 * i / n) + "%"); requestAnimationFrame(step); }; step(); });
+      } finally { film.pause(); rec.stop(); }
+      await done;
       return busy.stop ? null : new Blob(parts, { type: type.split(";")[0] });
     }
     function lock(on) {
@@ -304,7 +314,6 @@
     }
     async function saveMovie(moving) {
       if (busy || !ready) return;
-      const was = { slot: S.slot, playing: S.playing };
       busy = { stop: false }; cancelAnimationFrame(raf); raf = 0; film.pause(); lock(true); el.file.hidden = true;
       try {
         const job = plan({ moving, pick: S.pick, cut: S.cut, spin: moving && !S.spinning ? 0 : S.spin, turn: S.turn, slot: S.slot, slots: j.slots, fps: j.fps });
@@ -317,9 +326,11 @@
         }
         if (blob) give(fileName(/webm/.test(blob.type) ? "webm" : "mp4"), blob); else say("Stopped.");
       } catch (e) { say("The movie was not made: " + (e && e.message ? e.message : e) + "."); }
+      // Back to where the viewer was, before the controls return: a second save would move the same movie. Closing the
+      // viewer meanwhile cleared S.playing, so it stays paused.
+      try { await goTo(S.slot); if (S.playing) await film.play(); } catch (e) { S.playing = false; }
       lock(false); busy = null; last = 0;
-      try { await goTo(was.slot); if (was.playing) await film.play(); } catch (e) { S.playing = false; changed(false); }
-      run();
+      changed(false); run();
     }
 
     // ids of the elements in sun.html, all "pizza-<name>"
@@ -354,6 +365,7 @@
       el.days.addEventListener("click", () => saveMovie(true));
       el.stop.addEventListener("click", () => { if (busy) busy.stop = true; });
       film.addEventListener("seeked", () => { if (!busy) paint(); });
+      film.addEventListener("error", () => { if (ready && !busy) { S.playing = false; changed(false); say("The movie stopped loading. Reload the page to go on."); } });
       rootEl.addEventListener("keydown", onKey);
       S.spinning = !still();
       apply(link || { pick: DEFAULT_PICK.filter((id) => j.ids.includes(id)).concat(j.ids).slice(0, Math.min(4, j.ids.length)) });
@@ -373,9 +385,9 @@
         throw e;
       }
     }
-    function pause() { S.playing = false; S.spinning = false; if (film) film.pause(); if (j) changed(false); }
+    function pause() { clearTimeout(urlTimer); S.playing = false; S.spinning = false; if (film) film.pause(); if (j) changed(false); }
 
-    return { init, apply, pause, state, link: () => makeLink(S) };
+    return { init, apply, pause, state, link };
   }
 
   root.SunPizza = { cells, draw, plan, parseLink, makeLink, slotMs, stampLines, usable, mp4, load, createViewer, DEFAULT_PICK };

@@ -45,6 +45,11 @@ near(p.frames[299].turn, 5 - 180 * 299 / 300); assert.ok(p.frames.every((f) => f
 p = P.plan({ moving: true, pick: ["304", "171"], cut: 1, spin: 18, turn: 0, slots: 288, fps: 18 });
 assert.equal(p.frames.length, 288); near(p.frames[287].turn, 360 * 287 / 288, "a whole number of turns over the four days");
 assert.ok(P.plan({ moving: true, pick: ["304", "171"], cut: 1, spin: 0, turn: 9, slots: 3, fps: 18 }).frames.every((f) => f.turn === 9), "no spin, no turn");
+p = P.plan({ moving: true, pick: ["304", "171"], cut: 1, spin: 2, turn: 0, slots: 288, fps: 18 });
+near(p.frames[287].turn, 2 * 287 / 18, "a slow spin keeps its own speed over the four days");
+near(P.plan({ moving: true, pick: ["304", "171"], cut: 1, spin: 20, turn: 0, slots: 288, fps: 18 }).frames[144].turn, 180, "the usual spin closes its loop");
+p = P.plan({ moving: false, pick: ["171"], cut: 1, spin: 2, turn: 0, slot: 7 });
+assert.equal(p.frames.length, 3600); near(p.frames[3599].turn, 360 * 3599 / 3600, "a capped loop still closes");
 
 // Links
 const link = { pick: ["304", "171"], slot: 200, spin: -20, cut: 2, turn: 359.8 };
@@ -59,7 +64,7 @@ assert.equal(new Date(P.slotMs(J, 287)).toISOString(), "2026-12-31T04:02:51.000Z
 assert.equal(new Date(P.slotMs(J, 0)).toISOString(), "2026-12-27T04:22:51.000Z");
 same(P.stampLines(P.slotMs(J, 150)), ["2026-12-29", "about 06:22 UTC"]);
 assert.equal(P.usable(J), J);
-for (const bad of [null, {}, { ...J, slots: 0 }, { ...J, ids: [] }, { ...J, through: "soon" }, { ...J, tile: "512" }, { ...J, video_v: 3 }]) assert.equal(P.usable(bad), null);
+for (const bad of [null, {}, { ...J, slots: 0 }, { ...J, ids: [] }, { ...J, ids: ["171", "171"] }, { ...J, through: "soon" }, { ...J, tile: "512" }, { ...J, video_v: 3 }]) assert.equal(P.usable(bad), null);
 
 // The MP4 writer: walk the boxes, and check that the sample offset lands on the first sample.
 const samples = [{ data: Uint8Array.of(0, 0, 0, 1, 101), key: true }, { data: Uint8Array.of(0, 0, 0, 2, 65, 7), key: false }];
