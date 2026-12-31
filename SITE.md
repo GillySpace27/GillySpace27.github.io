@@ -170,6 +170,13 @@ Post-merge checklist (Gilly, after the merge to `master` and Pages finishing):
   "about". Channel temperatures come from `instruments/AIA.md` in the vault (section 4,
   lines 65-73); change them there first, then in `CHANNELS` and in
   `tools/tests/js/sun_stage_check.mjs`.
+- The sun pizza (`assets/sun-pizza.js`, `window.SunPizza`) sits in the same fold and takes over from the
+  Stage when `manifest/joined.json` exists. It cuts every slice from one movie holding the nine AIA
+  channels, so the slices cannot drift apart; the spin runs on the clock and the Sun on the movie.
+  The Stage then holds only the other eight products, behind "Coronagraphs, HMI and composites".
+  Links: `#pizza=<ids>@<slot>&spin=&cut=&turn=`; `#stage=<id>@<slot>` opens whichever viewer has that
+  id. If the joined movie does not play, the Stage comes back with every product. Movies are encoded
+  frame by frame (WebCodecs, MP4) or, where a browser cannot, recorded from the canvas.
 - Checks: `python3 -m unittest discover -s tools/tests -p 'test_*.py'` runs the Node
   checks in `tools/tests/js/` (node as a bare runtime, no npm). Motion and touch need a
   real browser; see the PR notes for what was run.

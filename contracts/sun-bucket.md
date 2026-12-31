@@ -86,6 +86,15 @@ hdr_video
 | `strip`, `times` | proposed by SB-14 (per-slot strip and times); not written yet | SB-14 |
 | `hdr_img`, `hdr_video` | proposed by SB-23; not written yet | SB-23 |
 
+## manifest/joined.json (optional)
+
+The nine AIA channels side by side in one movie, for the sun pizza (`assets/sun-pizza.js`). Producer:
+sunback's video Lambda, only while its `JOINED_MOVIE` setting is `on`; fields and meaning are in its
+`CONTRACT.md`, "The joined movie". The site reads `video_v`, `through`, `slots`, `fps`, `cadence_s`,
+`ids`, `cols` and `tile`. When the file is missing or lacks one of them, the page shows the 4 day
+viewer for every product instead. The movie is drawn on a canvas and saved from it, so the bucket has
+to keep sending `Access-Control-Allow-Origin` (it sends `*` on GET, read 2026-12-31).
+
 ## image_times.txt
 
 One line, UTC, no zone suffix, for example `2026-10-01T15:03:02.081`
