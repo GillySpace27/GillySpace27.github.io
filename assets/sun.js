@@ -169,6 +169,8 @@
   }
 
   // ---- Stage data: channel metadata, slot clock, id order (WS-15) -------------------------
+  const LASCO_HOW = "Drawn from SOHO/LASCO FITS data with RHEF (Gilly & Cranmer 2025): a visualization, not a " +
+    "calibrated radiance. When no recent exposure can be used, the mission team's own JPEG stands in, with no RHEF.";
   // Characteristic log T per AIA channel is copied from instruments/AIA.md section 4, table
   // "Channels" (lines 65-73 of that vault file), which cites the LMSAL AIA instrument page,
   // Table A1 (https://aia.lmsal.com/public/instrument.htm, retrieved 2026-08-19). Where a
@@ -189,10 +191,13 @@
     "rainbow":      { instrument: "SDO/AIA", wavelength: "composite", ions: "", logT: [], src: "", note: "false-colour composite of several channels; no single temperature" },
     "composite_uv": { instrument: "SDO/AIA", wavelength: "composite", ions: "", logT: [], src: "", note: "composite product; no single temperature" },
     "dem":          { instrument: "SDO/AIA", wavelength: "DEM",       ions: "", logT: [], src: "", note: "differential emission measure map; a range of temperatures, not one" },
-    // Pass-through stills (NRT Phase 1): the mission team's own quick-look image, no RHEF. `credit` marks them.
+    // Stills with their own `credit`. LASCO is drawn from FITS with RHEF, as `how` says (sunback
+    // lasco_stills.py, live since 2026-12-30); the others are the mission team's own quick-look image, no RHEF.
     "lasco_c2": { instrument: "SOHO/LASCO C2", wavelength: "white light", ions: "", logT: [], src: "instruments/LASCO.md:42", note: "scattered white light from coronal electrons; not a temperature",
+                  how: LASCO_HOW,
                   credit: "Imagery courtesy of the SOHO/LASCO consortium. SOHO is a project of international cooperation between ESA and NASA." },
     "lasco_c3": { instrument: "SOHO/LASCO C3", wavelength: "white light", ions: "", logT: [], src: "instruments/LASCO.md:42", note: "scattered white light from coronal electrons; not a temperature",
+                  how: LASCO_HOW,
                   credit: "Imagery courtesy of the SOHO/LASCO consortium. SOHO is a project of international cooperation between ESA and NASA." },
     "ccor1":    { instrument: "GOES-19/CCOR-1", wavelength: "white light", ions: "", logT: [], src: "", note: "scattered white light from coronal electrons; not a temperature",
                   credit: "Imagery courtesy of NOAA SWPC (GOES-19 CCOR-1)." },
